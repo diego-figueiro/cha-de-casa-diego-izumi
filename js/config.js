@@ -26,7 +26,7 @@ window.CONFIG = {
   // ---------- Registro automático: Formulário Google ----------
   // Link "pré-preenchido" do formulário, gerado com item_id = ITEM, nome = NOME, valor = VALOR
   // (veja DEPLOY.md, seção 2). Vazio = o "Já fiz o Pix" só abre o WhatsApp, sem registrar nada.
-  formularioLinkPreenchido: "https://docs.google.com/forms/d/e/1FAIpQLSdCFrtBxzR6REYheZSbHNwZeJFXymIRRyQpKHuxtrYfUC5-GQ/viewform?usp=pp_url&entry.1524620899=ITEM&entry.1587261050=NOME&entry.34750074=VALOR",
+  formularioLinkPreenchido: "https://docs.google.com/forms/d/e/1FAIpQLSdCFrtBxzR6REYheZSbHNwZeJFXymIRRyQpKHuxtrYfUC5-GQ/viewform?usp=pp_url&entry.1524620899=ITEM&entry.1587261050=NOME&entry.34750074=VALOR&entry.75445405=MENSAGEM",
 
   // ---------- Planilha do Google (publicada na web como CSV) ----------
   // Contribuições: link da planilha de respostas do formulário. Pode ser o link de
