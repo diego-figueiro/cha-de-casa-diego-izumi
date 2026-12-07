@@ -38,16 +38,20 @@
         <h2 id="como-h">Como funciona?</h2>
         <ol class="como-passos">
           <li><span>1</span><div><b>Escolha</b> para o que contribuir e o valor.</div></li>
-          <li><span>2</span><div>Diga seu <b>nome no ranking</b> (ou fique anônimo).</div></li>
+          <li><span>2</span><div>Diga seu <b>nome</b> (ou fique anônimo) e deixe uma <b>cartinha</b> 💌 se quiser.</div></li>
           <li><span>3</span><div><b>Pague o Pix</b> no seu banco, digitando o valor.</div></li>
           <li><span>4</span><div>Volte e toque em <b>“Já fiz o Pix”</b> para nos avisar no WhatsApp.</div></li>
           <li><span>5</span><div>Aparece como ⏳ <b>aguardando</b> e vira ✅ <b>confirmada</b> quando conferirmos o extrato. 💛</div></li>
         </ol>
       </section>
 
-      <section class="card" aria-labelledby="rank-h">
-        <h2 id="rank-h">🏆 Top 10 do carinho</h2>
-        <ol class="ranking" id="ranking"></ol>
+      <section class="card cartinhas-home" aria-labelledby="cart-h">
+        <div class="cart-topo">
+          <h2 id="cart-h">💌 Cartinhas</h2>
+          <span class="nota cart-dica" id="cart-dica" hidden>arraste para o lado →</span>
+        </div>
+        <div class="carrossel" id="carrossel" tabindex="0" aria-label="Últimas cartinhas"></div>
+        <a class="btn btn-ghost" href="#cartinhas" id="ver-cartinhas">Ver todas as cartinhas</a>
       </section>
 
       <section id="opcoes" aria-labelledby="opcoes-h">
@@ -59,19 +63,29 @@
       <section class="card" aria-labelledby="mural-h">
         <h2 id="mural-h">💌 Mural de contribuições</h2>
         <ul class="mural" id="mural"></ul>
-        <p class="nota">Contribuições novas aparecem como ⏳ “aguardando confirmação” e viram confirmadas quando conferimos o Pix no extrato. O Top 10 conta só as confirmadas.</p>
+        <p class="nota">Contribuições novas aparecem como ⏳ “aguardando confirmação” e viram confirmadas quando conferimos o Pix no extrato.</p>
       </section>
     </div>
 
+    <section id="tela-cartinhas" aria-labelledby="todas-h" hidden>
+      <div class="lista-topo">
+        <a class="voltar" href="#" data-voltar-inicio>← Voltar</a>
+        <h2 class="section-h" id="todas-h">💌 Todas as cartinhas</h2>
+      </div>
+      <div class="grid grid-cartinhas" id="todas-cartinhas"></div>
+      <a class="btn btn-ghost voltar-fim" href="#" data-voltar-inicio>← Voltar para o início</a>
+    </section>
+
     <section id="lista" aria-labelledby="itens-h" hidden>
       <div class="lista-topo">
-        <a class="voltar" href="#" id="voltar-inicio">← Voltar</a>
+        <a class="voltar" href="#" id="voltar-inicio" data-voltar-inicio>← Voltar</a>
         <h2 class="section-h" id="itens-h">Nossa lista de sugestões</h2>
       </div>
       <p class="section-sub">Toque em <b>Contribuir</b>, escolha o valor e pague pelo Pix. Qualquer valor ajuda!</p>
+      <label class="busca"><span aria-hidden="true">🔎</span><input id="busca" type="search" placeholder="Buscar item (ex.: panela, toalha…)" aria-label="Buscar item"></label>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
       <div class="grid" id="lista-itens"></div>
-      <a class="btn btn-ghost voltar-fim" href="#">← Voltar para o início</a>
+      <a class="btn btn-ghost voltar-fim" href="#" data-voltar-inicio>← Voltar para o início</a>
     </section>
   </main>
 
@@ -111,16 +125,21 @@
 
       <!-- Passo 2: nome -->
       <div class="passo" data-passo="2" hidden>
-        <p class="passo-n">2 de 3 · Seu nome no ranking</p>
+        <p class="passo-n">2 de 3 · Seu nome e sua cartinha</p>
         <div class="aviso-nome" role="note">
-          <b>⚠️ Atenção:</b> O nome que você inserir aqui aparecerá no ranking de contribuições. Se preferir não aparecer, use um apelido ou escolha 'Anônimo'.
+          <b>⚠️ Atenção:</b> O nome que você inserir aqui aparecerá no mural de contribuições e na sua cartinha. Se preferir não aparecer, use um apelido ou escolha 'Anônimo'.
         </div>
         <label class="campo">
-          <span>Nome para o ranking</span>
+          <span>Seu nome (como vai aparecer)</span>
           <input id="nome" maxlength="40" autocomplete="nickname" placeholder="Ex.: Maria, Tia Rosa, Família Silva">
         </label>
         <label class="check"><input type="checkbox" id="anonimo"> Quero aparecer como <b>Anônimo</b></label>
         <p class="erro-campo" id="nome-erro" hidden>Escreva um nome/apelido ou marque “Anônimo”.</p>
+        <label class="campo" id="cartinha-campo" hidden>
+          <span>💌 Deixe uma cartinha para nós <small>(opcional)</small></span>
+          <textarea id="cartinha" maxlength="500" rows="4" placeholder="Escreva um recadinho para o Diego e a Izumi…"></textarea>
+          <small class="contador"><span id="cartinha-n">0</span>/500 · aparece no site depois que confirmarmos o Pix</small>
+        </label>
         <div class="botoes">
           <button class="btn btn-ghost" type="button" data-voltar="1">Voltar</button>
           <button class="btn" type="button" id="ir-3">Continuar</button>

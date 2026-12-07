@@ -105,7 +105,7 @@
     ]).then(function (res) {
       itens = res[0].filter(function (r) { return r.id && r.nome; }).map(function (r) {
         return {
-          id: norm(r.id), nome: r.nome, categoria: r.categoria || "", emoji: r.emoji || "🎁", foto: r.foto || "",
+          id: norm(r.id), nome: r.nome, categoria: r.categoria || "", grupo: r.grupo || "", emoji: r.emoji || "🎁", foto: r.foto || "",
           descricao: r.descricao || "", meta: parseValor(r.meta),
           arrecadado: 0, pendente: 0, pessoas: 0,
         };
@@ -166,6 +166,7 @@
     return {
       data: String(data).split(" ")[0], nome: (r.nome || "").trim() || ANON,
       itemId: norm(bruto), presente: presente, valor: parseValor(r.valor), estado: estado,
+      mensagem: String(r.mensagem || r.cartinha || r.recado || "").trim().slice(0, 600),
     };
   }
 
@@ -220,7 +221,7 @@
     var s = el("span", "pend-txt"); s.append("⏳ + ", el("b", null, brl(v)), " aguardando confirmação"); return s;
   }
 
-  function renderTudo() { renderTotal(); renderOpcoes(); renderChips(); renderItens(); renderRanking(); renderMural(); }
+  function renderTudo() { renderTotal(); renderOpcoes(); renderChips(); renderItens(); renderCartinhas(); renderMural(); }
 
   function renderTotal() {
     var meta = 0, arrec = 0, pend = 0;
@@ -268,21 +269,56 @@
     tt.append(el("div", "meta", plural(sugestoes.length, "sugestão pronta", "sugestões prontas") + (abertas < sugestoes.length ? " · " + abertas + " ainda abertas" : "")));
     top.append(tt); card.append(top);
     var prev = el("div", "previa");
-    sugestoes.slice(0, 8).forEach(function (it) { prev.append(el("span", null, it.emoji)); });
+    var vistos = {};
+    sugestoes.forEach(function (it) { if (!vistos[it.categoria] && Object.keys(vistos).length < 8) { vistos[it.categoria] = 1; prev.append(el("span", null, it.emoji)); } });
     card.append(prev);
-    card.append(el("p", "desc", "Cooktop, geladeira, sofá, mesa, café da manhã… Veja tudo o que estamos montando na casa."));
+    card.append(el("p", "desc", "Da cozinha à lavanderia: panelas, toalhas, eletros, móveis… Itens de todos os valores, de R$ 15 a R$ 3.500."));
     card.append(el("span", "btn", "Ver as sugestões →"));
     g.append(card);
   }
 
   function renderItens() {
     var lista = $("#lista-itens"); lista.textContent = "";
-    itens.filter(function (it) {
+    var q = norm($("#busca") ? $("#busca").value : "");
+    var visiveis = itens.filter(function (it) {
       if (it.livre) return false; // opções livres ficam no início
+      if (q && norm(it.nome + " " + it.categoria + " " + it.grupo).indexOf(q) < 0) return false;
       if (!filtro) return true;
       if (filtro === "__abertos") return falta(it) > 0;
       return it.categoria === filtro;
-    }).forEach(function (it) { lista.append(cardItem(it)); });
+    });
+    if (!visiveis.length) { lista.append(el("p", "vazio", "Nenhum item encontrado. Que tal usar “Escolha você o presente”? 🎁")); return; }
+    var ultimo = null;
+    visiveis.forEach(function (it) {
+      var titulo = (filtro && filtro !== "__abertos" ? "" : it.categoria) + (it.grupo ? ((filtro && filtro !== "__abertos") ? "" : " · ") + it.grupo : "");
+      if (titulo && titulo !== ultimo) { lista.append(el("h3", "grupo-h", titulo)); ultimo = titulo; }
+      lista.append(linhaItem(it));
+    });
+  }
+
+  // Versão compacta para a lista grande de sugestões.
+  function linhaItem(it) {
+    var completo = it.meta > 0 && it.arrecadado >= it.meta;
+    var row = el("article", "linha" + (completo ? " completo" : ""));
+    row.append(el("div", "linha-emoji", it.emoji));
+    var meio = el("div", "linha-meio");
+    meio.append(el("h4", null, it.nome));
+    var pct = it.meta ? (it.arrecadado / it.meta) * 100 : 0;
+    var pb = novaBarra("Progresso de " + it.nome); meio.append(pb);
+    barra(pb, pct, it.meta ? (it.pendente / it.meta) * 100 : 0);
+    var info = brl(it.arrecadado) + " de " + brl(it.meta);
+    var sm = el("small", null, info);
+    if (it.pendente > 0) sm.append(el("span", "pend-txt", " · ⏳ +" + brl(it.pendente)));
+    meio.append(sm);
+    row.append(meio);
+    if (completo) row.append(el("span", "linha-ok", "🎉 Completa"));
+    else {
+      var b = el("button", "btn btn-mini", "Contribuir"); b.type = "button";
+      b.setAttribute("aria-label", "Contribuir para " + it.nome);
+      b.addEventListener("click", function () { abrir(it); });
+      row.append(b);
+    }
+    return row;
   }
 
   function cardItem(it) {
@@ -330,26 +366,34 @@
       return card;
   }
 
-  function renderRanking() {
-    var soma = {};
-    contribs.forEach(function (c) {
-      if (c.estado !== "confirmado" || ehAnonimo(c.nome)) return; // só confirmados; anônimos fora do Top 10
-      var k = norm(c.nome);
-      if (!soma[k]) soma[k] = { nome: c.nome, total: 0, n: 0 };
-      soma[k].total += c.valor; soma[k].n++;
-    });
-    var top = Object.keys(soma).map(function (k) { return soma[k]; })
-      .sort(function (a, b) { return b.total - a.total; })
-      .slice(0, C.tamanhoRanking || 10);
-    var ol = $("#ranking"); ol.textContent = "";
-    if (!top.length) { ol.append(el("li", "vazio", "Ainda não há contribuições confirmadas. Seja a primeira pessoa! 💛")); return; }
-    top.forEach(function (p, i) {
-      var li = el("li");
-      li.append(el("span", "pos", String(i + 1)));
-      var q = el("span", "quem"); q.append(el("b", null, p.nome), el("small", null, plural(p.n, "contribuição", "contribuições")));
-      li.append(q, el("span", "quanto", brl(p.total)));
-      ol.append(li);
-    });
+  // Cartinhas: só as de contribuições confirmadas (assim vocês aprovam antes de aparecer).
+  function cartinhas() {
+    return contribs.filter(function (c) { return c.estado === "confirmado" && c.mensagem; }).reverse();
+  }
+  function cardCartinha(c) {
+    var it = porId[c.itemId];
+    var card = el("article", "cartinha");
+    card.append(el("p", "cartinha-texto", c.mensagem));
+    var ass = el("div", "cartinha-ass");
+    ass.append(el("b", null, "— " + (ehAnonimo(c.nome) ? ANON : c.nome)));
+    ass.append(el("small", null, (it ? it.emoji + " " : "") + (c.presente || c.itemNome) + (c.data ? " · " + c.data : "")));
+    card.append(ass);
+    return card;
+  }
+  function renderCartinhas() {
+    var lista = cartinhas(), car = $("#carrossel"), todas = $("#todas-cartinhas");
+    car.textContent = ""; todas.textContent = "";
+    if (!lista.length) {
+      car.append(el("p", "vazio", "Ainda não tem cartinhas. Deixe a primeira ao contribuir! 💛"));
+      $("#ver-cartinhas").hidden = true; $("#cart-dica").hidden = true;
+      todas.append(el("p", "vazio", "Ainda não tem cartinhas."));
+      return;
+    }
+    lista.slice(0, C.cartinhasNoInicio || 8).forEach(function (c) { car.append(cardCartinha(c)); });
+    lista.forEach(function (c) { todas.append(cardCartinha(c)); });
+    $("#ver-cartinhas").hidden = false;
+    $("#ver-cartinhas").textContent = "Ver todas as cartinhas (" + lista.length + ")";
+    $("#cart-dica").hidden = lista.length < 2;
   }
 
   function renderMural() {
@@ -378,6 +422,8 @@
   function abrir(it) {
     atual = { item: it, valor: 0, nome: atual.nome || "", presente: "" };
     $("#presente-campo").hidden = !it.personalizado; $("#presente").value = ""; $("#presente-erro").hidden = true;
+    $("#cartinha-campo").hidden = !cartinhaAtiva();
+    $("#cartinha").value = ""; $("#cartinha-n").textContent = "0";
     $("#sheet-emoji").textContent = it.emoji;
     $("#sheet-title").textContent = it.nome;
     $("#valor").value = ""; $("#valor-erro").hidden = true; $("#nome-erro").hidden = true;
@@ -415,7 +461,7 @@
     var alvo = it.personalizado ? "um presente que eu escolhi: " + atual.presente
       : it.livre ? "a casa toda (valor livre)" : "o item " + it.nome;
     var msg = "Oi Diego e Izumi! Acabei de contribuir com " + brl(atual.valor) + " para " + alvo +
-      ". Meu nome no ranking: " + atual.nome + ".";
+      ". Meu nome: " + atual.nome + "." + (atual.mensagem ? "\n\n💌 " + atual.mensagem : "");
     var num = String(C.whatsapp || "").replace(/\D/g, "");
     return "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
   }
@@ -449,7 +495,7 @@
       if (/^entry\.\d+$/.test(k)) campos[v] = k;
     });
     if (!campos.item || !campos.nome || !campos.valor) { console.warn("Link pré-preenchido sem ITEM/NOME/VALOR"); return false; }
-    form = { url: m[1] + "/formResponse", item: campos.item, nome: campos.nome, valor: campos.valor };
+    form = { url: m[1] + "/formResponse", item: campos.item, nome: campos.nome, valor: campos.valor, mensagem: campos.mensagem || "" };
     return true;
   }
 
@@ -460,6 +506,7 @@
     corpo.append(form.item, atual.item.id + (atual.presente ? ": " + atual.presente : ""));
     corpo.append(form.nome, atual.nome);
     corpo.append(form.valor, atual.valor.toFixed(2).replace(".", ","));
+    if (form.mensagem && atual.mensagem) corpo.append(form.mensagem, atual.mensagem);
     try {
       fetch(form.url, { method: "POST", mode: "no-cors", keepalive: true, body: corpo })
         .catch(function () { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); });
@@ -470,6 +517,8 @@
     carregar(); // já mostra a barra subindo neste aparelho
     return true;
   }
+
+  function cartinhaAtiva() { return formularioAtivo() && !!form.mensagem; }
 
   var toastTimer;
   function toast(t) {
@@ -498,6 +547,7 @@
       var anon = $("#anonimo").checked, n = $("#nome").value.trim();
       if (!anon && !n) { $("#nome-erro").hidden = false; return; }
       atual.nome = anon ? ANON : n;
+      atual.mensagem = cartinhaAtiva() ? $("#cartinha").value.trim().slice(0, 500) : "";
       $("#valor-destaque").textContent = brl(atual.valor);
       var link = linkWhatsApp();
       $("#ja-fiz").href = link; $("#ja-fiz-2").href = link;
@@ -511,7 +561,7 @@
       var registrou = registrarNoFormulario();
       $("#obrigado-status").textContent = registrou
         ? "Ela já aparece no site como ⏳ “aguardando confirmação” e vira ✅ confirmada assim que conferirmos o Pix no extrato. Para os outros convidados, pode levar alguns minutos para aparecer."
-        : "Sua contribuição vai aparecer nas barras e no ranking assim que conferirmos o Pix no extrato. Isso pode levar algumas horas — tenha paciência com a gente! 😊";
+        : "Sua contribuição vai aparecer nas barras e no mural assim que conferirmos o Pix no extrato. Isso pode levar algumas horas — tenha paciência com a gente! 😊";
       setTimeout(function () { passo(4); }, 300);
     });
     document.querySelectorAll("[data-voltar]").forEach(function (b) {
@@ -523,26 +573,31 @@
 
   // ---------------- Duas telas: início e lista (#lista) ----------------
   // O botão "voltar" do celular volta da lista para o início.
+  // Telas: início, #sugestoes (lista) e #cartinhas. O "voltar" do celular volta ao início.
+  var telaAtual = "inicio";
   function mostrarTela() {
-    var naLista = location.hash === "#sugestoes", estavaNaLista = !$("#lista").hidden;
-    $("#inicio").hidden = naLista; $(".hero").hidden = naLista; $("#lista").hidden = !naLista;
-    if (naLista) { window.scrollTo({ top: 0, behavior: "instant" }); return; }
-    var alvo = location.hash && location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-    if (!alvo && estavaNaLista) alvo = $("#opcoes"); // voltando da lista: cai nas opções
+    var h = location.hash, tela = h === "#sugestoes" ? "lista" : h === "#cartinhas" ? "cartinhas" : "inicio";
+    var anterior = telaAtual; telaAtual = tela;
+    if (tela !== "inicio" && anterior !== tela) veioDoInicio = anterior === "inicio";
+    $("#inicio").hidden = tela !== "inicio"; $(".hero").hidden = tela !== "inicio";
+    $("#lista").hidden = tela !== "lista"; $("#tela-cartinhas").hidden = tela !== "cartinhas";
+    if (tela !== "inicio") { window.scrollTo({ top: 0, behavior: "instant" }); return; }
+    var alvo = h && h.length > 1 ? document.getElementById(h.slice(1)) : null;
+    if (!alvo && anterior === "lista") alvo = $("#opcoes");
+    if (!alvo && anterior === "cartinhas") alvo = $(".cartinhas-home");
     if (alvo) setTimeout(function () { alvo.scrollIntoView({ behavior: "instant", block: "start" }); }, 30);
   }
+  var veioDoInicio = false;
   function voltarInicio(e) {
     e.preventDefault();
-    if (history.length > 1 && voltouDoInicio) history.back();
-    else location.hash = "#opcoes";
+    if (veioDoInicio) history.back(); // mantém o "voltar" do celular coerente
+    else location.hash = "";
   }
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-  var voltouDoInicio = false;
-  window.addEventListener("hashchange", function () {
-    if (location.hash === "#sugestoes") voltouDoInicio = true;
-    mostrarTela();
-  });
-  document.querySelectorAll("#voltar-inicio, .voltar-fim").forEach(function (a) { a.addEventListener("click", voltarInicio); });
+  window.addEventListener("hashchange", mostrarTela);
+  document.querySelectorAll("[data-voltar-inicio]").forEach(function (a) { a.addEventListener("click", voltarInicio); });
+  $("#busca").addEventListener("input", renderItens);
+  $("#cartinha").addEventListener("input", function () { $("#cartinha-n").textContent = this.value.length; });
 
   // QR Code aberto só em telas grandes (no celular o importante é o copia e cola)
   $("#qr").open = window.matchMedia("(min-width: 620px)").matches;

@@ -274,3 +274,51 @@ main:has(#lista:not([hidden])) { margin-top: 0; }
 .acao-fixa .btn-zap { margin-top: .4rem; font-size: 1.05rem; min-height: 56px; }
 .qr textarea { margin-top: .8rem; }
 .destaque-valor { margin-bottom: .8rem; }
+
+/* ---------- Cartinhas ---------- */
+.cart-topo { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+.cart-dica { margin: 0; }
+.carrossel {
+  display: flex; gap: .8rem; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  padding: .4rem .1rem 1rem; margin: 0 -.25rem .6rem; scrollbar-width: thin;
+}
+.carrossel .cartinha { flex: 0 0 82%; max-width: 340px; scroll-snap-align: start; }
+.carrossel .vazio { margin: .3rem 0; }
+.cartinha {
+  position: relative; background: #fffaf2; border: 1px solid #f0e2cf; border-radius: 16px;
+  padding: 1.1rem 1.1rem .9rem; box-shadow: 0 4px 14px rgba(120, 80, 40, .08);
+  display: flex; flex-direction: column; gap: .7rem;
+  background-image: repeating-linear-gradient(transparent 0 27px, rgba(200, 102, 74, .08) 27px 28px);
+}
+.cartinha::before { content: "💌"; position: absolute; top: -.7rem; right: .8rem; font-size: 1.4rem; }
+.cartinha-texto { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.02rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; flex: 1; }
+.cartinha-ass b { display: block; color: var(--accent-dark); }
+.cartinha-ass small { color: var(--muted); }
+.grid-cartinhas { margin-top: 1rem; }
+.contador { display: block; color: var(--muted); margin-top: .3rem; }
+.campo textarea {
+  width: 100%; font: inherit; font-size: 1rem; padding: .75rem .9rem; border: 2px solid var(--line);
+  border-radius: 12px; background: #fff; color: var(--ink); resize: vertical;
+}
+.campo textarea:focus { outline: none; border-color: var(--accent); }
+
+/* ---------- Lista compacta de sugestões ---------- */
+.busca { display: flex; align-items: center; gap: .5rem; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 0 .9rem; margin-bottom: .7rem; }
+.busca:focus-within { border-color: var(--accent); }
+.busca input { flex: 1; border: 0; outline: none; font: inherit; font-size: 1rem; padding: .8rem 0; background: transparent; color: var(--ink); min-width: 0; }
+#lista-itens { gap: .6rem; }
+.grupo-h { grid-column: 1 / -1; margin: 1rem 0 .1rem; font-size: 1.05rem; color: var(--accent-dark); }
+.grupo-h:first-child { margin-top: .2rem; }
+.linha {
+  display: flex; align-items: center; gap: .75rem; background: var(--card); border-radius: 14px;
+  padding: .7rem .8rem; box-shadow: 0 3px 12px rgba(90, 60, 40, .06);
+}
+.linha-emoji { flex: 0 0 42px; height: 42px; border-radius: 12px; background: var(--sage-light); display: grid; place-items: center; font-size: 1.4rem; }
+.linha-meio { flex: 1; min-width: 0; }
+.linha-meio h4 { margin: 0; font-size: .98rem; line-height: 1.25; }
+.linha-meio .progress { height: 7px; margin: .35rem 0 .2rem; }
+.linha-meio small { color: var(--muted); font-size: .8rem; }
+.btn.btn-mini { width: auto; min-height: 40px; padding: .5rem .8rem; font-size: .88rem; border-radius: 12px; flex: 0 0 auto; }
+.linha-ok { font-size: .8rem; font-weight: 700; color: #8a5a12; background: #fdf0d8; padding: .35rem .6rem; border-radius: 999px; white-space: nowrap; }
+.linha.completo .progress .conf { background: linear-gradient(90deg, #e2a33b, #d48a1e); }
+#lista .vazio { grid-column: 1 / -1; }

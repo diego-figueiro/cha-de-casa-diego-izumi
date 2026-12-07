@@ -1,6 +1,6 @@
 # 🏡 Chá de Casa Nova — Diego & Izumi
 
-Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da casa, contribuem via **Pix** e entram no **ranking/mural de carinho**.
+Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da casa, contribuem via **Pix** e entram no **mural** e deixam **cartinhas** para o casal**.
 
 - **Sem servidor, sem banco de dados, sem e-mail.** Um **Formulário Google** recebe os registros e a **planilha de respostas, publicada como CSV**, faz o papel de "banco de dados".
 - Hospedagem gratuita no **GitHub Pages**: ao salvar qualquer mudança no GitHub, o site se atualiza sozinho em 1–2 minutos.
@@ -24,7 +24,7 @@ Vocês conferem o extrato → escrevem "ok" ou "não" na coluna status
    → em ~5 minutos a barra fica verde (confirmado) ou desce (não recebido)
 ```
 
-Não existe validação automática do Pix: o que o convidado registra aparece como **"aguardando confirmação"** até vocês marcarem `ok` ou `não`. Só o confirmado entra no Top 10.
+Não existe validação automática do Pix: o que o convidado registra aparece como **"aguardando confirmação"** até vocês marcarem `ok` ou `não`. Só o confirmado mostra a cartinha.
 
 ## Estrutura dos arquivos
 
@@ -33,10 +33,9 @@ Não existe validação automática do Pix: o que o convidado registra aparece c
 | `index.html` | A página (estrutura e textos fixos da janela de contribuição) |
 | `css/style.css` | Cores e visual (paleta terracota + verde-sálvia) |
 | `js/config.js` | ⭐ **O único arquivo que vocês precisam editar**: nomes, data, WhatsApp, Pix, links da planilha |
-| `js/app.js` | Lógica do site (lê a planilha, monta barras, ranking e fluxo de contribuição) |
+| `js/app.js` | Lógica do site (lê a planilha, monta barras, cartinhas, mural e fluxo de contribuição) |
 | `img/pix-qrcode.png` | QR Code Pix (gerado a partir do código "copia e cola" do banco) |
-| `img/itens/*.jpg` | Fotos de exemplo dos itens (licenças livres — veja [CREDITOS.md](CREDITOS.md)) |
-| `dados/itens.csv` | Lista de itens (25 itens com fotos e metas). Também é o modelo da aba **Itens** da planilha |
+| `dados/itens.csv` | Lista de itens (303 itens do checklist, com emoji, categoria, grupo e meta). Também é o modelo da aba **Itens** da planilha |
 | `dados/contribuicoes.csv` | Contribuições do modo simples, sem formulário (começa vazio) |
 | `dados/exemplo-contribuicoes.csv` | Linhas de exemplo, só para ver como preencher |
 
@@ -57,7 +56,7 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `metaGeral` | `30000` | Meta da barra geral. `0` = soma das metas dos itens |
 
 Mensagem que o convidado envia no WhatsApp:
-> Oi Diego e Izumi! Acabei de contribuir com R$ 50,00 para o item Fogão. Meu nome no ranking: Maria.
+> Oi Diego e Izumi! Acabei de contribuir com R$ 50,00 para o item Fogão. Meu nome: Maria. 💌 (cartinha, se a pessoa escreveu)
 
 ## Contribuições: formulário + planilha (barra "em andamento" e "confirmado")
 
@@ -69,7 +68,7 @@ Fluxo completo:
    - verde cheio = **confirmado** (status `ok`)
    - listrado claro = **⏳ aguardando confirmação** (status vazio)
 4. Vocês conferem o extrato e escrevem na coluna **status**:
-   - `ok` → vira confirmado (entra no Top 10)
+   - `ok` → vira confirmado (e a cartinha, se houver, aparece no site)
    - `não` → o Pix não chegou: a linha some do site e a barra desce
    - vazio → continua "aguardando confirmação"
 
@@ -95,13 +94,14 @@ O passo a passo para criar o formulário está no [DEPLOY.md](DEPLOY.md#2-criar-
 ### Itens
 Os itens ficam em `dados/itens.csv` no repositório (edite pelo GitHub: ✏️ → Commit). Colunas:
 
-| id | nome | categoria | emoji | foto | descricao | meta |
-|---|---|---|---|---|---|---|
-| cooktop | Cooktop | Cozinha | 🔥 | img/itens/cooktop.jpg | Para os jantares a dois. | 1200 |
+| id | nome | categoria | grupo | emoji | foto | descricao | meta |
+|---|---|---|---|---|---|---|---|
+| fogao | Fogão | Cozinha | Eletros | 🔥 | | | 1500,00 |
 
 - `id`: código curto, **sem espaço e sem acento** (liga a contribuição ao item). Não mude o id depois que houver contribuições.
 - `categoria` (opcional): vira um botão de filtro (Cozinha, Sala, Decoração…).
-- `foto` (opcional): caminho de uma imagem enviada para `img/itens/` (ou um link público). Se vazio, usa o emoji.
+- `grupo` (opcional): subtítulo dentro da categoria (ex.: Utensílios básicos, Eletros).
+- `foto` e `descricao`: não são usadas na lista compacta (deixe vazias).
 - `meta`: `1500`, `1.500`, `1500,00` ou `R$ 1.500,00`. Como tem vírgula, coloque entre aspas no CSV: `"1.500,00"`.
 - As opções **"Para a casa toda"** (id `casa`) e **"Escolha você o presente"** (id `outro`) são automáticas e aparecem primeiro. Na segunda, o convidado escreve o presente (ex.: jogo de pratos) e ele chega na planilha como `outro: Jogo de pratos`. Textos editáveis em `itemLivre` e `itemPersonalizado` no `config.js`.
 - Se preferir editar os itens numa planilha, publique uma aba com essas colunas como CSV e cole o link em `planilhaItensCSV`.
@@ -137,3 +137,9 @@ Abra http://localhost:8080. (Abrir o `index.html` com duplo clique **não** func
 
 ## Depois dos 2 meses
 Veja a seção "Desativar e apagar tudo" no [DEPLOY.md](DEPLOY.md#7-desativar-e-apagar-tudo-depois-dos-2-meses).
+
+## 💌 Cartinhas
+- No passo do nome, o convidado pode deixar uma cartinha (até 500 caracteres). Ela vai para a coluna **mensagem** da planilha e também na mensagem do WhatsApp.
+- **Só aparecem no site as cartinhas de contribuições com status `ok`** — assim vocês leem antes. Para esconder uma cartinha sem mexer na contribuição, apague o texto da célula `mensagem`.
+- O início mostra as últimas 8 (arraste para o lado) e o botão **Ver todas as cartinhas**.
+- Precisa de uma 4ª pergunta no formulário, chamada `mensagem` (tipo Parágrafo), e o link pré-preenchido com `MENSAGEM`. Sem ela, o campo da cartinha simplesmente não aparece.

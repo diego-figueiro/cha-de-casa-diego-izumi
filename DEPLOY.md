@@ -95,7 +95,7 @@ Alternativa (**Publicar na Web**, atualiza a cada ~5 min):
 3. Toque em **Já fiz o Pix**: o WhatsApp abre com a mensagem pronta para o número de vocês.
 4. Volte ao site: no **seu** celular, a barra do item já mostra o trecho listrado "⏳ aguardando confirmação".
 5. Abra a planilha: em segundos aparece uma linha nova com `item_id`, `nome`, `valor`. ✅ O registro automático funciona.
-6. Escreva `ok` na coluna **status** dessa linha. Em ~5 minutos, abra o site em **outro** aparelho: a parte da barra fica verde e "Teste" entra no Top 10.
+6. Escreva `ok` na coluna **status** dessa linha. Em ~5 minutos, abra o site em **outro** aparelho: a parte da barra fica verde e a contribuição aparece como confirmada (com a cartinha, se tiver).
 7. Troque para `não` → em ~5 minutos a contribuição some do site e a barra desce.
 8. **Apague a linha de teste** da planilha (clique no número da linha → botão direito → Excluir linha).
 
@@ -110,7 +110,7 @@ Alternativa (**Publicar na Web**, atualiza a cada ~5 min):
 
 **Alguém pagou sem usar o site?** Adicione uma linha no final com item_id, nome, valor e `ok`.
 
-**Mudar itens/metas/fotos**: em `dados/itens.csv` no GitHub (✏️ → Commit). Fotos novas: **Add file → Upload files** na pasta `img/itens/`.
+**Mudar itens/metas**: em `dados/itens.csv` no GitHub (✏️ → Commit).
 
 **Mudar textos, data, WhatsApp**: `js/config.js` no GitHub (✏️ → Commit). No celular use o navegador (o app do GitHub não edita arquivos).
 

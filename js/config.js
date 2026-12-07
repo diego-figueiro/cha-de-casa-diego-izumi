@@ -55,6 +55,6 @@ window.CONFIG = {
   },
   // Meta da barra geral "Nossa casa até agora". 0 = soma das metas dos itens.
   metaGeral: 30000,
-  tamanhoRanking: 10,     // Top N de quem mais contribuiu
+  cartinhasNoInicio: 8,   // quantas cartinhas aparecem no carrossel do início
   tamanhoMural: 30,       // Quantas contribuições recentes aparecem no mural
 };
