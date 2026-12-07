@@ -220,7 +220,7 @@
     var s = el("span", "pend-txt"); s.append("⏳ + ", el("b", null, brl(v)), " aguardando confirmação"); return s;
   }
 
-  function renderTudo() { renderTotal(); renderChips(); renderItens(); renderRanking(); renderMural(); }
+  function renderTudo() { renderTotal(); renderOpcoes(); renderChips(); renderItens(); renderRanking(); renderMural(); }
 
   function renderTotal() {
     var meta = 0, arrec = 0, pend = 0;
@@ -255,13 +255,37 @@
 
   function falta(it) { return it.livre ? 0 : Math.max(0, Math.round((it.meta - it.arrecadado - it.pendente) * 100) / 100); }
 
+  // Início: as duas opções livres + o cartão que leva à lista de sugestões.
+  function renderOpcoes() {
+    var g = $("#opcoes-grid"); g.textContent = "";
+    itens.filter(function (it) { return it.livre; }).forEach(function (it) { g.append(cardItem(it)); });
+    var sugestoes = itens.filter(function (it) { return !it.livre; });
+    var abertas = sugestoes.filter(function (it) { return falta(it) > 0; }).length;
+    var card = el("a", "card item opcao-lista"); card.href = "#sugestoes";
+    var top = el("div", "item-top");
+    top.append(el("div", "item-emoji", "📋"));
+    var tt = el("div"); tt.append(el("h3", null, "Escolher da nossa lista"));
+    tt.append(el("div", "meta", plural(sugestoes.length, "sugestão pronta", "sugestões prontas") + (abertas < sugestoes.length ? " · " + abertas + " ainda abertas" : "")));
+    top.append(tt); card.append(top);
+    var prev = el("div", "previa");
+    sugestoes.slice(0, 8).forEach(function (it) { prev.append(el("span", null, it.emoji)); });
+    card.append(prev);
+    card.append(el("p", "desc", "Cooktop, geladeira, sofá, mesa, café da manhã… Veja tudo o que estamos montando na casa."));
+    card.append(el("span", "btn", "Ver as sugestões →"));
+    g.append(card);
+  }
+
   function renderItens() {
     var lista = $("#lista-itens"); lista.textContent = "";
     itens.filter(function (it) {
-      if (!filtro || it.livre) return true;
+      if (it.livre) return false; // opções livres ficam no início
+      if (!filtro) return true;
       if (filtro === "__abertos") return falta(it) > 0;
       return it.categoria === filtro;
-    }).forEach(function (it) {
+    }).forEach(function (it) { lista.append(cardItem(it)); });
+  }
+
+  function cardItem(it) {
       var card = el("article", "card item" + (it.livre ? " livre" : ""));
       var top = el("div", "item-top");
       if (it.foto) {
@@ -303,8 +327,7 @@
         btn.addEventListener("click", function () { abrir(it); });
         card.append(btn);
       }
-      lista.append(card);
-    });
+      return card;
   }
 
   function renderRanking() {
@@ -498,8 +521,35 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#modal").hidden) fechar(); });
   }
 
+  // ---------------- Duas telas: início e lista (#lista) ----------------
+  // O botão "voltar" do celular volta da lista para o início.
+  function mostrarTela() {
+    var naLista = location.hash === "#sugestoes", estavaNaLista = !$("#lista").hidden;
+    $("#inicio").hidden = naLista; $(".hero").hidden = naLista; $("#lista").hidden = !naLista;
+    if (naLista) { window.scrollTo({ top: 0, behavior: "instant" }); return; }
+    var alvo = location.hash && location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (!alvo && estavaNaLista) alvo = $("#opcoes"); // voltando da lista: cai nas opções
+    if (alvo) setTimeout(function () { alvo.scrollIntoView({ behavior: "instant", block: "start" }); }, 30);
+  }
+  function voltarInicio(e) {
+    e.preventDefault();
+    if (history.length > 1 && voltouDoInicio) history.back();
+    else location.hash = "#opcoes";
+  }
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  var voltouDoInicio = false;
+  window.addEventListener("hashchange", function () {
+    if (location.hash === "#sugestoes") voltouDoInicio = true;
+    mostrarTela();
+  });
+  document.querySelectorAll("#voltar-inicio, .voltar-fim").forEach(function (a) { a.addEventListener("click", voltarInicio); });
+
+  // QR Code aberto só em telas grandes (no celular o importante é o copia e cola)
+  $("#qr").open = window.matchMedia("(min-width: 620px)").matches;
+
   preencherTextos();
   ligarEventos();
+  mostrarTela();
   carregar();
   // Recarrega os dados a cada 5 minutos se a página ficar aberta.
   setInterval(function () { if ($("#modal").hidden) carregar(); }, 5 * 60 * 1000);

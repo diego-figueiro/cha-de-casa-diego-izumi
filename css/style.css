@@ -214,7 +214,7 @@ main { max-width: 1080px; margin: -1.75rem auto 0; padding: 0 1rem 2rem; }
 }
 .destaque-valor strong { display: block; font-size: 2rem; color: var(--accent-dark); margin-top: .2rem; }
 .dica { font-size: .92rem; color: var(--muted); margin: 0 0 .8rem; }
-.copia textarea {
+.copia textarea, .qr textarea {
   width: 100%; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .78rem; word-break: break-all;
   border: 1px solid var(--line); border-radius: 10px; padding: .6rem; resize: none; background: #faf7f4; color: var(--ink);
   margin-bottom: .6rem;
@@ -237,3 +237,40 @@ body.travado { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .item-foto + .item-top .item-emoji { flex: 0 0 44px; height: 44px; font-size: 1.4rem; border-radius: 12px; }
 .selo.selo-quase { background: #eef3ee; color: #4b6a51; font-weight: 600; }
+
+/* ---------- Início: como funciona, opções ---------- */
+.como-passos { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .6rem; }
+.como-passos li { display: flex; gap: .7rem; align-items: flex-start; margin: 0; }
+.como-passos span {
+  flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font-weight: 700; font-size: .85rem;
+}
+@media (min-width: 960px) {
+  .como-passos { grid-template-columns: repeat(5, 1fr); }
+  .como-passos li { flex-direction: column; }
+}
+.grid-opcoes .item.livre { border: 2px dashed var(--sage); }
+.opcao-lista { text-decoration: none; color: inherit; border: 2px solid var(--accent); }
+.opcao-lista:hover { box-shadow: 0 8px 28px rgba(200, 102, 74, .18); }
+.previa { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; font-size: 1.5rem; }
+.lista-topo { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; padding-top: 1.25rem; }
+.lista-topo .section-h { margin: 0; }
+.voltar {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+  background: #fff; border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600;
+}
+.voltar-fim { margin-top: 1.25rem; }
+#lista { padding-top: .5rem; }
+main:has(#lista:not([hidden])) { margin-top: 0; }
+
+/* ---------- Pagamento: botão verde sempre à vista ---------- */
+.passos-pix { margin: 0 0 .9rem; padding-left: 1.2rem; font-size: .95rem; }
+.passos-pix li { margin-bottom: .3rem; }
+.acao-fixa {
+  position: sticky; bottom: calc(-1.5rem - env(safe-area-inset-bottom)); z-index: 2;
+  background: var(--card); padding: .4rem 0 calc(.9rem + env(safe-area-inset-bottom)); margin-top: .3rem;
+  box-shadow: 0 -10px 12px -10px rgba(0,0,0,.12);
+}
+.acao-fixa .btn-zap { margin-top: .4rem; font-size: 1.05rem; min-height: 56px; }
+.qr textarea { margin-top: .8rem; }
+.destaque-valor { margin-bottom: .8rem; }

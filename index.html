@@ -19,47 +19,59 @@
       <h1 id="casal">Diego &amp; Izumi</h1>
       <p class="hero-date" id="data" hidden></p>
       <p class="hero-msg" id="mensagem"></p>
-      <a class="btn btn-light" href="#itens">Ver a lista de itens</a>
+      <a class="btn btn-light" href="#opcoes">Quero contribuir</a>
     </div>
   </header>
 
   <main>
-    <section class="card total" aria-labelledby="total-h">
-      <h2 id="total-h">Nossa casa até agora</h2>
-      <div class="progress big" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="total-bar"><span></span></div>
-      <div class="stats" id="total-stats"><span>Carregando…</span></div>
-      <div class="legenda" id="legenda" hidden><span><i class="cor-conf"></i> confirmado</span><span><i class="cor-pend"></i> aguardando confirmação</span></div>
-    </section>
+    <div id="inicio">
+      <section class="card total" aria-labelledby="total-h">
+        <h2 id="total-h">Nossa casa até agora</h2>
+        <div class="progress big" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="total-bar"><span class="conf"></span><span class="pend"></span></div>
+        <div class="stats" id="total-stats"><span>Carregando…</span></div>
+        <div class="legenda" id="legenda" hidden><span><i class="cor-conf"></i> confirmado</span><span><i class="cor-pend"></i> aguardando confirmação</span></div>
+      </section>
 
-    <div class="aviso-erro" id="erro" hidden></div>
+      <div class="aviso-erro" id="erro" hidden></div>
 
-    <section id="itens" aria-labelledby="itens-h">
-      <h2 class="section-h" id="itens-h">Escolha um item</h2>
+      <section class="card como" aria-labelledby="como-h">
+        <h2 id="como-h">Como funciona?</h2>
+        <ol class="como-passos">
+          <li><span>1</span><div><b>Escolha</b> para o que contribuir e o valor.</div></li>
+          <li><span>2</span><div>Diga seu <b>nome no ranking</b> (ou fique anônimo).</div></li>
+          <li><span>3</span><div><b>Pague o Pix</b> no seu banco, digitando o valor.</div></li>
+          <li><span>4</span><div>Volte e toque em <b>“Já fiz o Pix”</b> para nos avisar no WhatsApp.</div></li>
+          <li><span>5</span><div>Aparece como ⏳ <b>aguardando</b> e vira ✅ <b>confirmada</b> quando conferirmos o extrato. 💛</div></li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="rank-h">
+        <h2 id="rank-h">🏆 Top 10 do carinho</h2>
+        <ol class="ranking" id="ranking"></ol>
+      </section>
+
+      <section id="opcoes" aria-labelledby="opcoes-h">
+        <h2 class="section-h" id="opcoes-h">Como você quer contribuir?</h2>
+        <p class="section-sub">Qualquer valor ajuda!</p>
+        <div class="grid grid-opcoes" id="opcoes-grid"></div>
+      </section>
+
+      <section class="card" aria-labelledby="mural-h">
+        <h2 id="mural-h">💌 Mural de contribuições</h2>
+        <ul class="mural" id="mural"></ul>
+        <p class="nota">Contribuições novas aparecem como ⏳ “aguardando confirmação” e viram confirmadas quando conferimos o Pix no extrato. O Top 10 conta só as confirmadas.</p>
+      </section>
+    </div>
+
+    <section id="lista" aria-labelledby="itens-h" hidden>
+      <div class="lista-topo">
+        <a class="voltar" href="#" id="voltar-inicio">← Voltar</a>
+        <h2 class="section-h" id="itens-h">Nossa lista de sugestões</h2>
+      </div>
       <p class="section-sub">Toque em <b>Contribuir</b>, escolha o valor e pague pelo Pix. Qualquer valor ajuda!</p>
       <div class="chips" id="chips" role="group" aria-label="Filtrar por categoria"></div>
       <div class="grid" id="lista-itens"></div>
-    </section>
-
-    <section class="card" aria-labelledby="rank-h">
-      <h2 id="rank-h">🏆 Top 10 do carinho</h2>
-      <ol class="ranking" id="ranking"></ol>
-    </section>
-
-    <section class="card" aria-labelledby="mural-h">
-      <h2 id="mural-h">💌 Mural de contribuições</h2>
-      <ul class="mural" id="mural"></ul>
-      <p class="nota">Contribuições novas aparecem como ⏳ “aguardando confirmação” e viram confirmadas quando conferimos o Pix no extrato. A página pode levar alguns minutos para atualizar. O Top 10 conta só as confirmadas.</p>
-    </section>
-
-    <section class="card como" aria-labelledby="como-h">
-      <h2 id="como-h">Como funciona?</h2>
-      <ol>
-        <li>Escolha um item (ou “Para a casa toda”) e o valor.</li>
-        <li>Escolha como seu nome vai aparecer no ranking (ou fique anônimo).</li>
-        <li>Pague com o Pix copia e cola ou o QR Code, <b>digitando o valor</b> no seu banco.</li>
-        <li>Toque em “Já fiz o Pix” para nos avisar pelo WhatsApp.</li>
-        <li>Sua contribuição aparece como ⏳ “aguardando confirmação” e, quando conferirmos o extrato, vira ✅ confirmada. 💛</li>
-      </ol>
+      <a class="btn btn-ghost voltar-fim" href="#">← Voltar para o início</a>
     </section>
   </main>
 
@@ -121,17 +133,20 @@
         <div class="destaque-valor">
           Ao pagar no seu banco, digite o valor de <strong id="valor-destaque"></strong>
         </div>
-        <p class="dica">📱 Está no celular? Copie o <b>Pix Copia e Cola</b>, abra o app do banco e cole em “Pix → Copia e Cola”.</p>
-        <div class="copia">
-          <textarea id="pix-codigo" readonly rows="4" aria-label="Código Pix copia e cola"></textarea>
-          <button class="btn" type="button" id="copiar">Copiar código Pix</button>
+        <ol class="passos-pix">
+          <li>Copie o código Pix e cole no app do seu banco (“Pix → Copia e Cola”).</li>
+          <li>Depois de pagar, <b>volte aqui</b> e toque no botão verde. 👇</li>
+        </ol>
+        <button class="btn" type="button" id="copiar">📋 Copiar código Pix</button>
+        <div class="acao-fixa">
+          <a class="btn btn-zap" id="ja-fiz" href="#" target="_blank" rel="noopener">✅ Já fiz o Pix — avisar no WhatsApp</a>
         </div>
-        <details class="qr" open>
-          <summary>Ou escaneie o QR Code</summary>
+        <p class="nota">O botão verde abre o WhatsApp com uma mensagem pronta para nós. É só enviar!</p>
+        <details class="qr" id="qr">
+          <summary>Ver o código Pix ou o QR Code</summary>
+          <textarea id="pix-codigo" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
           <img id="pix-img" alt="QR Code Pix de Diego e Izumi" width="280" height="280">
         </details>
-        <a class="btn btn-zap" id="ja-fiz" href="#" target="_blank" rel="noopener">✅ Já fiz o Pix — avisar no WhatsApp</a>
-        <p class="nota">Vai abrir o WhatsApp com uma mensagem pronta para nós. É só enviar!</p>
         <button class="btn btn-ghost" type="button" data-voltar="2">Voltar</button>
       </div>
 
