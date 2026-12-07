@@ -75,7 +75,7 @@
   function plural(n, um, varios) { return n + " " + (n === 1 ? um : varios); }
 
   // ---------------- Estado ----------------
-  var itens = [], contribs = [], porId = {};
+  var itens = [], contribs = [], porId = {}, filtro = "";
   var atual = { item: null, valor: 0, nome: "" };
 
   // ---------------- Textos fixos ----------------
@@ -97,7 +97,7 @@
     ]).then(function (res) {
       itens = res[0].filter(function (r) { return r.id && r.nome; }).map(function (r) {
         return {
-          id: norm(r.id), nome: r.nome, emoji: r.emoji || "🎁", foto: r.foto || "",
+          id: norm(r.id), nome: r.nome, categoria: r.categoria || "", emoji: r.emoji || "🎁", foto: r.foto || "",
           descricao: r.descricao || "", meta: parseValor(r.meta),
           arrecadado: 0, pessoas: 0,
         };
@@ -148,7 +148,7 @@
     requestAnimationFrame(function () { container.firstElementChild.style.width = p + "%"; });
   }
 
-  function renderTudo() { renderTotal(); renderItens(); renderRanking(); renderMural(); }
+  function renderTudo() { renderTotal(); renderChips(); renderItens(); renderRanking(); renderMural(); }
 
   function renderTotal() {
     var meta = 0, arrec = 0;
@@ -160,17 +160,40 @@
     var s = $("#total-stats"); s.textContent = "";
     var a = el("span"); a.append(el("span", "pct", Math.floor(pct) + "% ")); s.append(a);
     var b = el("span"); b.append(el("b", null, brl(arrec)), " de " + brl(meta)); s.append(b);
-    s.append(el("span", null, "💛 " + plural(Object.keys(pessoas).length, "pessoa contribuiu", "pessoas contribuíram")));
+    var np = Object.keys(pessoas).length;
+    s.append(el("span", null, np ? "💛 " + plural(np, "pessoa contribuiu", "pessoas contribuíram") : "💛 Seja a primeira pessoa a contribuir!"));
+  }
+
+  function renderChips() {
+    var cats = [];
+    itens.forEach(function (i) { if (i.categoria && cats.indexOf(i.categoria) < 0) cats.push(i.categoria); });
+    var box = $("#chips"); box.textContent = "";
+    if (cats.length < 2) return;
+    if (filtro && cats.indexOf(filtro) < 0) filtro = "";
+    ["", "__abertos"].concat(cats).forEach(function (c) {
+      var b = el("button", "chip" + (c === filtro ? " ativo" : ""), c === "" ? "Todos" : c === "__abertos" ? "Ainda faltam" : c);
+      b.type = "button"; b.setAttribute("aria-pressed", c === filtro);
+      b.addEventListener("click", function () { filtro = c; renderChips(); renderItens(); });
+      box.append(b);
+    });
   }
 
   function renderItens() {
     var lista = $("#lista-itens"); lista.textContent = "";
-    itens.forEach(function (it) {
+    itens.filter(function (it) {
+      if (!filtro || it.livre) return true;
+      if (filtro === "__abertos") return !(it.meta > 0 && it.arrecadado >= it.meta);
+      return it.categoria === filtro;
+    }).forEach(function (it) {
       var card = el("article", "card item" + (it.livre ? " livre" : ""));
       var top = el("div", "item-top");
-      var emo = el("div", "item-emoji");
-      if (it.foto) { var img = el("img"); img.src = it.foto; img.alt = it.nome; img.loading = "lazy"; emo.append(img); }
-      else emo.textContent = it.emoji;
+      if (it.foto) {
+        var fig = el("div", "item-foto"), img = el("img");
+        img.src = it.foto; img.alt = it.nome; img.loading = "lazy";
+        img.onerror = function () { fig.remove(); }; // foto quebrada: fica só o emoji
+        fig.append(img); card.append(fig);
+      }
+      var emo = el("div", "item-emoji", it.emoji);
       var tt = el("div"); tt.append(el("h3", null, it.nome));
       tt.append(el("div", "meta", it.livre ? "Valor livre · sem meta" : "Meta: " + brl(it.meta)));
       top.append(emo, tt); card.append(top);
@@ -187,12 +210,12 @@
         st.append(el("span", "pct", Math.floor(Math.min(pct, 100)) + "%"));
         var a = el("span"); a.append(el("b", null, brl(it.arrecadado)), " arrecadados"); st.append(a);
         if (!completo) st.append(el("span", null, "Faltam " + brl(it.meta - it.arrecadado)));
-        st.append(el("span", null, "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram")));
+        st.append(el("span", null, it.pessoas ? "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram") : "Seja a primeira pessoa a ajudar!"));
         card.append(st);
       } else {
         var st2 = el("div", "stats");
         var a2 = el("span"); a2.append(el("b", null, brl(it.arrecadado)), " para a casa"); st2.append(a2);
-        st2.append(el("span", null, "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram")));
+        st2.append(el("span", null, it.pessoas ? "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram") : "Seja a primeira pessoa a ajudar!"));
         card.append(st2);
       }
       if (completo) {

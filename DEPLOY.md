@@ -14,7 +14,7 @@ Seu link final será:
 
 Abra o repositório no GitHub → pasta `js` → `config.js` → ícone de lápis ✏️ e preencha:
 
-- `whatsapp`: `"55" + DDD + número`, só dígitos (ex.: `"5511912345678"`).
+- `whatsapp`: já preenchido (`5561999916465`). Para trocar: `"55" + DDD + número`, só dígitos.
 - `data`: data e hora do chá (ex.: `"Sábado, 14 de fevereiro de 2027 · 15h"`).
 - Revise a `mensagem` de boas-vindas.
 
@@ -28,7 +28,7 @@ Clique em **Commit changes…** → **Commit changes**.
 4. Em **Build and deployment → Source**, escolha **Deploy from a branch**.
 5. Em **Branch**, escolha **main** e a pasta **/ (root)** → **Save**.
 6. Espere 1–2 minutos e recarregue a página de Settings → Pages. Vai aparecer: *"Your site is live at https://diego-figueiro.github.io/cha-de-casa-diego-izumi/"*.
-7. Abra o link. Enquanto a planilha não estiver ligada, o site mostra **dados de exemplo** ("Exemplo Maria", "Exemplo João"…).
+7. Abra o link. Enquanto a planilha não estiver ligada, o site usa a lista de itens e as contribuições da pasta `dados/` do repositório (que já funcionam sozinhas — veja o README).
 
 Pronto: a partir de agora, **cada alteração salva no GitHub atualiza o site automaticamente**. Na aba **Actions** do repositório dá para ver a publicação acontecendo (bolinha amarela = publicando, verde = pronto).
 
@@ -44,7 +44,7 @@ Se preferir um link `.pages.dev`: crie conta grátis em pages.cloudflare.com →
 2. **Arquivo → Importar → Fazer upload** → envie `dados/itens.csv` (baixe do GitHub: abra o arquivo → botão **Download raw file**). Escolha **Substituir planilha atual** e "Separador: detectar automaticamente".
 3. Renomeie a aba para **Itens** (clique duplo no nome da aba). Ajuste os itens, emojis, descrições e metas.
 4. **Arquivo → Importar → Fazer upload** → envie `dados/contribuicoes.csv` → **Inserir nova página**. Renomeie a aba para **Contribuicoes**.
-5. Na aba Contribuicoes, **apague as linhas de exemplo** (deixe só o cabeçalho).
+5. A aba Contribuicoes começa só com o cabeçalho — é assim mesmo.
 6. (Recomendado) Selecione a coluna `item_id` → **Dados → Validação de dados** → *Menu suspenso (de um intervalo)* → `Itens!A2:A50` → e adicione também `casa`. Assim você escolhe o item numa lista.
 7. **Arquivo → Compartilhar → Publicar na Web**:
    - Em "Link": escolha **Itens** + **Valores separados por vírgula (.csv)** → **Publicar** → **OK** → copie o link.
@@ -56,7 +56,7 @@ Se preferir um link `.pages.dev`: crie conta grátis em pages.cloudflare.com →
    planilhaContribuicoesCSV: "https://docs.google.com/spreadsheets/d/e/....../pub?gid=123456&single=true&output=csv",
    ```
    → **Commit changes**.
-9. Em 1–2 minutos o site passa a ler a planilha. Os dados de exemplo somem.
+9. Em 1–2 minutos o site passa a ler a planilha em vez dos arquivos da pasta `dados/`.
 
 > **Não compartilhe a planilha para edição** com ninguém além de vocês dois. "Publicar na Web" é só leitura.
 
@@ -66,8 +66,8 @@ Se preferir um link `.pages.dev`: crie conta grátis em pages.cloudflare.com →
 2. **Contribuição de teste**: escolha um item → R$ 1 → nome "Teste" → toque em **Copiar código Pix** e cole no app do banco: confira se aparece o recebedor certo e se **você precisa digitar o valor** → faça o Pix de R$ 1 (opcional — pode ser para sua própria conta, é o mesmo QR).
 3. Toque em **Já fiz o Pix**: o WhatsApp deve abrir com a mensagem pronta para o número configurado. Confira o número.
 4. A tela de **Obrigado** aparece no site.
-5. **Planilha**: adicione a linha `hoje | Teste | fogao | 1 | sim` na aba Contribuicoes.
-6. Espere **~5 minutos** e recarregue o site: a barra do fogão, o total, o ranking e o mural devem mostrar "Teste".
+5. **Planilha**: adicione a linha `hoje | Teste | cooktop | 1 | sim` na aba Contribuicoes.
+6. Espere **~5 minutos** e recarregue o site: a barra do cooktop, o total, o ranking e o mural devem mostrar "Teste".
 7. Teste "Cota completa": mude temporariamente a `meta` de um item para `1` → depois de ~5 min o item aparece como 🎉 Cota completa, sem botão. Volte a meta ao normal.
 8. **Apague a linha de teste** da planilha.
 9. Teste também no iPhone de alguém (o botão do WhatsApp e o "Copiar" funcionam diferente em cada celular).

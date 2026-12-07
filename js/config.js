@@ -16,12 +16,12 @@ window.CONFIG = {
   // ---------- WhatsApp que recebe o aviso "Já fiz o Pix" ----------
   // Somente números, com 55 + DDD + número. Ex.: "5511912345678"
   // Se ficar vazio, o WhatsApp abre e a pessoa escolhe o contato.
-  whatsapp: "",
+  whatsapp: "5561999916465",
 
   // ---------- Pix ----------
   pixImagem: "img/pix-qrcode.png",
   pixCopiaECola:
-    "00020126420014br.gov.bcb.pix0120difigueiro@gmail.com5204000053039865802BR5912DIEGFIGUEIRO6009Sao Paulo610901227-20062230519daqr2777345537667516304678B",
+    "00020126420014br.gov.bcb.pix0120difigueiro@gmail.com5204000053039865802BR5912DIEGFIGUEIRO6009Sao Paulo610901227-20062230519daqr277734553875421630402AF",
 
   // ---------- Planilha do Google (publicada na web como CSV) ----------
   // Cole aqui os dois links "Publicar na web → CSV" (um por aba).

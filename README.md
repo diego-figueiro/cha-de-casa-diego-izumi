@@ -33,8 +33,10 @@ Não existe validação automática do Pix: **só aparece no site o que vocês c
 | `js/config.js` | ⭐ **O único arquivo que vocês precisam editar**: nomes, data, WhatsApp, Pix, links da planilha |
 | `js/app.js` | Lógica do site (lê a planilha, monta barras, ranking e fluxo de contribuição) |
 | `img/pix-qrcode.png` | QR Code Pix (gerado a partir do código "copia e cola" do banco) |
-| `dados/itens.csv` | Modelo da aba **Itens** (também usado como dados de exemplo enquanto a planilha não está ligada) |
-| `dados/contribuicoes.csv` | Modelo da aba **Contribuicoes** (com linhas de exemplo — apague-as na planilha real) |
+| `img/itens/*.jpg` | Fotos de exemplo dos itens (licenças livres — veja [CREDITOS.md](CREDITOS.md)) |
+| `dados/itens.csv` | Lista de itens (25 itens com fotos e metas). Também é o modelo da aba **Itens** da planilha |
+| `dados/contribuicoes.csv` | Contribuições confirmadas (começa vazio). Também é o modelo da aba **Contribuicoes** |
+| `dados/exemplo-contribuicoes.csv` | Linhas de exemplo, só para ver como preencher |
 
 ## Editando textos, data e WhatsApp (`js/config.js`)
 
@@ -58,12 +60,13 @@ Crie uma Planilha Google com **duas abas**, com estes nomes e colunas exatamente
 
 ### Aba `Itens`
 
-| id | nome | emoji | foto | descricao | meta |
-|---|---|---|---|---|---|
-| fogao | Fogão | 🔥 | | Para os jantares a dois. | 1500 |
-| copos | Kit de copos | 🥂 | | Para brindar cada conquista. | 150 |
+| id | nome | categoria | emoji | foto | descricao | meta |
+|---|---|---|---|---|---|---|
+| cooktop | Cooktop | Cozinha | 🔥 | img/itens/cooktop.jpg | Para os jantares a dois. | 1200 |
+| copos | Kit de copos | Cozinha | 🥂 | img/itens/copos.jpg | Para brindar cada conquista. | 150 |
 
 - `id`: código curto, **sem espaço e sem acento** (é ele que liga a contribuição ao item). Não mude o id depois que houver contribuições.
+- `categoria` (opcional): vira um botão de filtro no topo da lista (Cozinha, Sala, Decoração…). Escreva igual em todos os itens da mesma categoria.
 - `foto` (opcional): link de uma imagem (ex.: `img/itens/fogao.jpg` enviada para o repositório, ou um link público). Se vazio, usa o emoji.
 - `meta`: pode ser `1500`, `1.500`, `1500,00` ou `R$ 1.500,00`.
 - A ordem das linhas é a ordem no site. A opção **"Para a casa toda" (valor livre)** é automática (id `casa`) — não precisa estar na aba.
@@ -72,7 +75,7 @@ Crie uma Planilha Google com **duas abas**, com estes nomes e colunas exatamente
 
 | data | nome | item_id | valor | confirmado |
 |---|---|---|---|---|
-| 05/12/2026 | Maria | fogao | 50 | sim |
+| 05/12/2026 | Maria | cooktop | 50 | sim |
 | 05/12/2026 | Anônimo | copos | 100 | sim |
 | 06/12/2026 | João | casa | 30 | sim |
 
@@ -82,7 +85,9 @@ Crie uma Planilha Google com **duas abas**, com estes nomes e colunas exatamente
 - `confirmado`: `sim` (ou vazio) = conta; `não` = ignorado (útil para anotar algo pendente).
 - **Nunca coloque telefone, CPF ou e-mail dos convidados na planilha** — ela fica pública.
 
-Para começar rápido: na planilha nova, *Arquivo → Importar → Fazer upload* e envie `dados/itens.csv` (escolha "Substituir a planilha atual" ou "Inserir nova página"); depois importe `dados/contribuicoes.csv` como nova página. Renomeie as abas para `Itens` e `Contribuicoes` e **apague as linhas de exemplo** de contribuições.
+**Sem planilha (alternativa ainda mais simples):** enquanto os links da planilha estiverem vazios no `config.js`, o site lê `dados/itens.csv` e `dados/contribuicoes.csv` direto do repositório. Dá para registrar contribuições editando `dados/contribuicoes.csv` no GitHub (✏️ → adicionar uma linha → Commit). Aparece no site em 1–2 minutos. A planilha é mais confortável no celular; escolha o que preferir.
+
+Para começar rápido: na planilha nova, *Arquivo → Importar → Fazer upload* e envie `dados/itens.csv` (escolha "Substituir a planilha atual" ou "Inserir nova página"); depois importe `dados/contribuicoes.csv` como nova página. Renomeie as abas para `Itens` e `Contribuicoes` (a aba de contribuições começa só com o cabeçalho).
 
 ### Ligando a planilha ao site
 1. Na planilha: **Arquivo → Compartilhar → Publicar na Web**.
