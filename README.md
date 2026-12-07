@@ -72,7 +72,7 @@ Fluxo completo:
    - `não` → o Pix não chegou: a linha some do site e a barra desce
    - vazio → continua "aguardando confirmação"
 
-Quem acabou de contribuir já vê a própria contribuição na barra **na hora** (fica guardada no celular dele por até 1 hora). Para os outros convidados, aparece em **~5 minutos** (tempo que o Google leva para atualizar a planilha publicada).
+Quem acabou de contribuir já vê a própria contribuição na barra **na hora** (fica guardada no celular dele por até 1 hora). Para os outros convidados, aparece assim que recarregarem a página (a planilha é lida em tempo real).
 
 ### A planilha de respostas
 
@@ -109,7 +109,9 @@ Os itens ficam em `dados/itens.csv` no repositório (edite pelo GitHub: ✏️ �
 Com `formularioLinkPreenchido` e `planilhaContribuicoesCSV` vazios, o site lê `dados/contribuicoes.csv` do repositório (colunas `data,nome,item_id,valor,status`) e o "Já fiz o Pix" só abre o WhatsApp.
 
 ### ⏱️ Atraso na atualização
-O Google atualiza a versão publicada da planilha **a cada ~5 minutos**. Depois de escrever `ok`/`não`, espere alguns minutos e recarregue. O site também recarrega sozinho a cada 5 minutos.
+- Com o **link de compartilhamento** da planilha (Qualquer pessoa com o link → **Leitor**), que é o que está configurado, o site lê a planilha **em tempo real**: basta recarregar a página.
+- Se usar o link de **Publicar na Web**, o Google atualiza **a cada ~5 minutos**.
+- Uma página que fica aberta recarrega os dados sozinha a cada 5 minutos.
 
 ## Testar no computador (opcional)
 

@@ -29,11 +29,13 @@ window.CONFIG = {
   formularioLinkPreenchido: "https://docs.google.com/forms/d/e/1FAIpQLSdCFrtBxzR6REYheZSbHNwZeJFXymIRRyQpKHuxtrYfUC5-GQ/viewform?usp=pp_url&entry.1524620899=ITEM&entry.1587261050=NOME&entry.34750074=VALOR",
 
   // ---------- Planilha do Google (publicada na web como CSV) ----------
-  // Contribuições: link "Publicar na web → CSV" da aba de respostas do formulário.
+  // Contribuições: link da planilha de respostas do formulário. Pode ser o link de
+  // "Compartilhar" (qualquer pessoa com o link = Leitor) — lido em tempo real — ou o link
+  // "Publicar na web → CSV" (atualiza a cada ~5 min).
   // Itens: opcional (vazio = usa dados/itens.csv do repositório).
   // Vazios = o site usa os arquivos da pasta /dados.
   planilhaItensCSV: "",
-  planilhaContribuicoesCSV: "",
+  planilhaContribuicoesCSV: "https://docs.google.com/spreadsheets/d/1YKS6OYrEYtUjYalgkazxXaFUXLXg4RZFlYrhd7ZPoUQ/edit?usp=sharing",
 
   // ---------- Opções ----------
   valoresAtalho: [20, 50, 100],

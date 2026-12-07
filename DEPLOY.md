@@ -59,7 +59,11 @@ Faça no **computador** (uns 10 minutos, uma vez só). Use a conta Google de voc
 1. Aba **Respostas** → **Vincular ao Planilhas** (ícone verde) → **Criar uma nova planilha** → **Criar**.
 2. Na planilha que abriu, na primeira linha, na primeira coluna vazia depois de `valor` (coluna **E**), escreva: `status`.
 
-**2.3 Publicar a planilha (para o site ler)**
+**2.3 Deixar o site ler a planilha**
+
+Jeito mais simples (o que estamos usando, **tempo real**): botão **Compartilhar** → "Acesso geral": **Qualquer pessoa com o link** → papel **Leitor** (⚠️ nunca "Editor") → **Copiar link**. Cole esse link em `planilhaContribuicoesCSV`. O site converte sozinho para CSV e lê na hora — sem os ~5 minutos de atraso.
+
+Alternativa (**Publicar na Web**, atualiza a cada ~5 min):
 1. Na planilha: **Arquivo → Compartilhar → Publicar na Web**.
 2. Em "Link": escolha a aba **Respostas ao formulário 1** e o formato **Valores separados por vírgula (.csv)** → **Publicar** → **OK** → **copie o link** (termina em `output=csv`).
 3. Em "Conteúdo publicado e configurações", deixe marcado **Republicar automaticamente quando houver alterações**.

@@ -54,8 +54,16 @@
     });
   }
 
+  // Aceita o link "Compartilhar" da planilha (.../d/ID/edit...) e converte para CSV em tempo real.
+  function linkParaCSV(url) {
+    var m = String(url).match(/docs\.google\.com\/spreadsheets\/d\/([\w-]{20,})\/(?:edit|view|htmlview)?/);
+    if (!m || m[1] === "e") return url;
+    var gid = String(url).match(/[#&?]gid=(\d+)/);
+    return "https://docs.google.com/spreadsheets/d/" + m[1] + "/export?format=csv" + (gid ? "&gid=" + gid[1] : "");
+  }
+
   function baixarCSV(url, local) {
-    var u = url && url.trim() ? url.trim() : local;
+    var u = url && url.trim() ? linkParaCSV(url.trim()) : local;
     u += (u.indexOf("?") >= 0 ? "&" : "?") + "t=" + Date.now(); // evita cache
     return fetch(u, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status + " em " + u);
