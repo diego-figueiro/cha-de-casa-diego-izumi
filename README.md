@@ -1,6 +1,6 @@
 # 🏡 Chá de Casa Nova — Diego & Izumi
 
-Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da casa, contribuem via **Pix** e entram no **mural** e deixam **cartinhas** para o casal**.
+Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da casa, contribuem via **Pix** e entram no **mural** e deixam **cartinhas** para o casal.
 
 - **Sem servidor, sem banco de dados, sem e-mail.** Um **Formulário Google** recebe os registros e a **planilha de respostas, publicada como CSV**, faz o papel de "banco de dados".
 - Hospedagem gratuita no **GitHub Pages**: ao salvar qualquer mudança no GitHub, o site se atualiza sozinho em 1–2 minutos.
