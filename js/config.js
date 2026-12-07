@@ -46,6 +46,15 @@ window.CONFIG = {
     emoji: "🏡",
     descricao: "Valor livre para o que a casa mais precisar.",
   },
+  // Opção em que o convidado escreve o próprio presente (ex.: "jogo de pratos")
+  itemPersonalizado: {
+    id: "outro",
+    nome: "Escolha você o presente",
+    emoji: "🎁",
+    descricao: "Quer dar algo que não está na lista? Conte o que é e contribua com o valor que quiser.",
+  },
+  // Meta da barra geral "Nossa casa até agora". 0 = soma das metas dos itens.
+  metaGeral: 30000,
   tamanhoRanking: 10,     // Top N de quem mais contribuiu
   tamanhoMural: 30,       // Quantas contribuições recentes aparecem no mural
 };

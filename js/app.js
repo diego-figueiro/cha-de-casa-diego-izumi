@@ -115,8 +115,12 @@
         descricao: livre.descricao, meta: 0, arrecadado: 0, pendente: 0, pessoas: 0, livre: true };
       porId = {};
       itens.forEach(function (i) { porId[i.id] = i; });
+      var pers = C.itemPersonalizado || { id: "outro", nome: "Escolha você o presente", emoji: "🎁", descricao: "" };
+      var itemPers = { id: norm(pers.id), nome: pers.nome, emoji: pers.emoji, foto: "",
+        descricao: pers.descricao, meta: 0, arrecadado: 0, pendente: 0, pessoas: 0, livre: true, personalizado: true };
       porId[itemLivre.id] = itemLivre;
-      itens.push(itemLivre);
+      porId[itemPers.id] = itemPers;
+      itens = [itemLivre, itemPers].concat(itens); // opções livres aparecem primeiro
 
       // Cada linha da planilha: status vazio = em andamento, "ok" = confirmado, "não" = descartado.
       contribs = res[1].map(lerContribuicao).filter(function (c) { return c.estado !== "descartado" && c.valor > 0; });
@@ -128,7 +132,7 @@
         if (c.estado === "confirmado") it.arrecadado += c.valor; else it.pendente += c.valor;
         pessoasPorItem[it.id] = pessoasPorItem[it.id] || {};
         pessoasPorItem[it.id][ehAnonimo(c.nome) ? "anon" + Math.random() : norm(c.nome)] = 1;
-        c.itemNome = it.nome;
+        c.itemNome = c.presente ? c.presente : it.nome;
       });
       itens.forEach(function (i) { i.pessoas = Object.keys(pessoasPorItem[i.id] || {}).length; });
       renderTudo();
@@ -155,9 +159,13 @@
       estado = cf === "" || SIM.indexOf(cf) >= 0 ? "confirmado" : "descartado";
     }
     var data = r.data || r["carimbo de data/hora"] || r.timestamp || r["carimbo de data/hora (timestamp)"] || "";
+    // Presente escolhido pelo convidado chega como "outro: Jogo de pratos"
+    var bruto = String(r.item_id || r.item || "").trim(), presente = "";
+    var mp = bruto.match(/^([^:]+):\s*(.+)$/);
+    if (mp) { bruto = mp[1]; presente = mp[2].trim().slice(0, 60); }
     return {
       data: String(data).split(" ")[0], nome: (r.nome || "").trim() || ANON,
-      itemId: norm(r.item_id || r.item), valor: parseValor(r.valor), estado: estado,
+      itemId: norm(bruto), presente: presente, valor: parseValor(r.valor), estado: estado,
     };
   }
 
@@ -175,7 +183,7 @@
       // já chegou na planilha? (mesmo item, nome e valor)
       for (var i = 0; i < daPlanilha.length; i++) {
         var c = daPlanilha[i];
-        if (!usados[i] && c.itemId === p.itemId && norm(c.nome) === norm(p.nome) && Math.abs(c.valor - p.valor) < 0.01) {
+        if (!usados[i] && c.itemId === p.itemId && norm(c.presente) === norm(p.presente) && norm(c.nome) === norm(p.nome) && Math.abs(c.valor - p.valor) < 0.01) {
           usados[i] = 1; return false;
         }
       }
@@ -183,7 +191,7 @@
     });
     salvarLocais(restantes);
     return restantes.map(function (p) {
-      return { data: "agora", nome: p.nome, itemId: p.itemId, valor: p.valor, estado: "pendente" };
+      return { data: "agora", nome: p.nome, itemId: p.itemId, presente: p.presente || "", valor: p.valor, estado: "pendente" };
     });
   }
 
@@ -217,6 +225,7 @@
   function renderTotal() {
     var meta = 0, arrec = 0, pend = 0;
     itens.forEach(function (i) { meta += i.meta; arrec += i.arrecadado; pend += i.pendente; });
+    if (Number(C.metaGeral) > 0) meta = Number(C.metaGeral); // meta geral definida no config.js
     var pessoas = {};
     contribs.forEach(function (c) { pessoas[ehAnonimo(c.nome) ? "a" + Math.random() : norm(c.nome)] = 1; });
     var pct = meta ? (arrec / meta) * 100 : 0, pctP = meta ? (pend / meta) * 100 : 0;
@@ -279,7 +288,7 @@
         if (it.pendente > 0) st.append(textoPendente(it.pendente));
         if (!completo && falta(it) > 0) st.append(el("span", null, "Faltam " + brl(falta(it))));
       } else {
-        var a2 = el("span"); a2.append(el("b", null, brl(it.arrecadado)), " para a casa"); st.append(a2);
+        var a2 = el("span"); a2.append(el("b", null, brl(it.arrecadado)), it.personalizado ? " em presentes escolhidos" : " para a casa"); st.append(a2);
         if (it.pendente > 0) st.append(textoPendente(it.pendente));
       }
       st.append(el("span", null, ajudou));
@@ -289,7 +298,7 @@
         card.append(el("div", "selo", "🎉 Cota completa! Obrigado!"));
       } else {
         if (!it.livre && falta(it) === 0) card.append(el("div", "selo selo-quase", "⏳ Quase lá! Aguardando confirmação dos últimos Pix."));
-        var btn = el("button", "btn", it.livre ? "Contribuir com valor livre" : "Contribuir");
+        var btn = el("button", "btn", it.personalizado ? "Escolher meu presente" : it.livre ? "Contribuir com valor livre" : "Contribuir");
         btn.type = "button";
         btn.addEventListener("click", function () { abrir(it); });
         card.append(btn);
@@ -330,7 +339,7 @@
       li.append(el("span", "pos", it ? it.emoji : "🎁"));
       var q = el("span", "quem");
       q.append(el("b", null, ehAnonimo(c.nome) ? ANON : c.nome));
-      q.append(el("small", null, c.itemNome + (c.data ? " · " + c.data : "")));
+      q.append(el("small", null, (c.presente ? c.presente + " (presente escolhido)" : c.itemNome) + (c.data ? " · " + c.data : "")));
       if (c.estado === "pendente") q.append(el("span", "tag", "⏳ aguardando confirmação"));
       li.append(q, el("span", "quanto", brl(c.valor)));
       ul.append(li);
@@ -344,7 +353,8 @@
   }
 
   function abrir(it) {
-    atual = { item: it, valor: 0, nome: atual.nome || "" };
+    atual = { item: it, valor: 0, nome: atual.nome || "", presente: "" };
+    $("#presente-campo").hidden = !it.personalizado; $("#presente").value = ""; $("#presente-erro").hidden = true;
     $("#sheet-emoji").textContent = it.emoji;
     $("#sheet-title").textContent = it.nome;
     $("#valor").value = ""; $("#valor-erro").hidden = true; $("#nome-erro").hidden = true;
@@ -379,7 +389,8 @@
 
   function linkWhatsApp() {
     var it = atual.item;
-    var alvo = it.livre ? "a casa toda (valor livre)" : "o item " + it.nome;
+    var alvo = it.personalizado ? "um presente que eu escolhi: " + atual.presente
+      : it.livre ? "a casa toda (valor livre)" : "o item " + it.nome;
     var msg = "Oi Diego e Izumi! Acabei de contribuir com " + brl(atual.valor) + " para " + alvo +
       ". Meu nome no ranking: " + atual.nome + ".";
     var num = String(C.whatsapp || "").replace(/\D/g, "");
@@ -423,7 +434,7 @@
     if (!formularioAtivo() || atual.enviado) return !!atual.enviado;
     atual.enviado = true; // evita registro duplicado se tocar duas vezes
     var corpo = new URLSearchParams();
-    corpo.append(form.item, atual.item.id);
+    corpo.append(form.item, atual.item.id + (atual.presente ? ": " + atual.presente : ""));
     corpo.append(form.nome, atual.nome);
     corpo.append(form.valor, atual.valor.toFixed(2).replace(".", ","));
     try {
@@ -431,7 +442,7 @@
         .catch(function () { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); });
     } catch (e) { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); }
     var locais = lerLocais();
-    locais.push({ itemId: atual.item.id, nome: atual.nome, valor: atual.valor, ts: Date.now() });
+    locais.push({ itemId: atual.item.id, presente: atual.presente, nome: atual.nome, valor: atual.valor, ts: Date.now() });
     salvarLocais(locais);
     carregar(); // já mostra a barra subindo neste aparelho
     return true;
@@ -449,6 +460,10 @@
       document.querySelectorAll("#atalhos button").forEach(function (b) { b.classList.remove("ativo"); });
     });
     $("#ir-2").addEventListener("click", function () {
+      if (atual.item.personalizado) {
+        atual.presente = $("#presente").value.replace(/[\s:]+/g, " ").trim();
+        if (atual.presente.length < 2) { $("#presente-erro").hidden = false; $("#presente").focus(); return; }
+      }
       atual.valor = parseValor($("#valor").value);
       if (atual.valor < 1) { $("#valor-erro").hidden = false; return; }
       passo(2);
@@ -468,7 +483,7 @@
     $("#copiar").addEventListener("click", copiar);
     // Link real (<a target=_blank>) para não ser bloqueado no iPhone/WhatsApp; depois mostra o obrigado.
     $("#ja-fiz").addEventListener("click", function () {
-      $("#obrigado-texto").textContent = "Sua contribuição de " + brl(atual.valor) + " para " + atual.item.nome +
+      $("#obrigado-texto").textContent = "Sua contribuição de " + brl(atual.valor) + " para " + (atual.presente || atual.item.nome) +
         " significa muito pra gente" + (atual.nome !== ANON ? ", " + atual.nome : "") + "!";
       var registrou = registrarNoFormulario();
       $("#obrigado-status").textContent = registrou

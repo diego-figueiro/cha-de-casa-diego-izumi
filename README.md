@@ -54,6 +54,7 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `planilhaContribuicoesCSV` | link `.../pub?...&output=csv` da aba de respostas | Vazio = usa `dados/contribuicoes.csv` |
 | `planilhaItensCSV` | opcional | Vazio = usa `dados/itens.csv` |
 | `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido |
+| `metaGeral` | `30000` | Meta da barra geral. `0` = soma das metas dos itens |
 
 Mensagem que o convidado envia no WhatsApp:
 > Oi Diego e Izumi! Acabei de contribuir com R$ 50,00 para o item Fogão. Meu nome no ranking: Maria.
@@ -102,7 +103,7 @@ Os itens ficam em `dados/itens.csv` no repositório (edite pelo GitHub: ✏️ �
 - `categoria` (opcional): vira um botão de filtro (Cozinha, Sala, Decoração…).
 - `foto` (opcional): caminho de uma imagem enviada para `img/itens/` (ou um link público). Se vazio, usa o emoji.
 - `meta`: `1500`, `1.500`, `1500,00` ou `R$ 1.500,00`. Como tem vírgula, coloque entre aspas no CSV: `"1.500,00"`.
-- A opção **"Para a casa toda" (valor livre)** é automática (id `casa`).
+- As opções **"Para a casa toda"** (id `casa`) e **"Escolha você o presente"** (id `outro`) são automáticas e aparecem primeiro. Na segunda, o convidado escreve o presente (ex.: jogo de pratos) e ele chega na planilha como `outro: Jogo de pratos`. Textos editáveis em `itemLivre` e `itemPersonalizado` no `config.js`.
 - Se preferir editar os itens numa planilha, publique uma aba com essas colunas como CSV e cole o link em `planilhaItensCSV`.
 
 ### Sem formulário (modo simples, como antes)
