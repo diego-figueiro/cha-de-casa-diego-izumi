@@ -28,6 +28,7 @@
       <h2 id="total-h">Nossa casa até agora</h2>
       <div class="progress big" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="total-bar"><span></span></div>
       <div class="stats" id="total-stats"><span>Carregando…</span></div>
+      <div class="legenda" id="legenda" hidden><span><i class="cor-conf"></i> confirmado</span><span><i class="cor-pend"></i> aguardando confirmação</span></div>
     </section>
 
     <div class="aviso-erro" id="erro" hidden></div>
@@ -47,7 +48,7 @@
     <section class="card" aria-labelledby="mural-h">
       <h2 id="mural-h">💌 Mural de contribuições</h2>
       <ul class="mural" id="mural"></ul>
-      <p class="nota">As contribuições aparecem aqui depois que conferimos o Pix no extrato. Pode levar algumas horas — e a página pode demorar alguns minutos para atualizar.</p>
+      <p class="nota">Contribuições novas aparecem como ⏳ “aguardando confirmação” e viram confirmadas quando conferimos o Pix no extrato. A página pode levar alguns minutos para atualizar. O Top 10 conta só as confirmadas.</p>
     </section>
 
     <section class="card como" aria-labelledby="como-h">
@@ -57,7 +58,7 @@
         <li>Escolha como seu nome vai aparecer no ranking (ou fique anônimo).</li>
         <li>Pague com o Pix copia e cola ou o QR Code, <b>digitando o valor</b> no seu banco.</li>
         <li>Toque em “Já fiz o Pix” para nos avisar pelo WhatsApp.</li>
-        <li>Quando confirmarmos, sua contribuição aparece nas barras e no mural. 💛</li>
+        <li>Sua contribuição aparece como ⏳ “aguardando confirmação” e, quando conferirmos o extrato, vira ✅ confirmada. 💛</li>
       </ol>
     </section>
   </main>
@@ -132,7 +133,7 @@
         <div class="coracao">💛</div>
         <h3>Muito obrigado!</h3>
         <p id="obrigado-texto"></p>
-        <p class="nota">Sua contribuição vai aparecer nas barras e no ranking assim que conferirmos o Pix no extrato. Isso pode levar algumas horas — tenha paciência com a gente! 😊</p>
+        <p class="nota" id="obrigado-status"></p>
         <p class="nota">O WhatsApp não abriu? <a id="ja-fiz-2" href="#" target="_blank" rel="noopener">Toque aqui para tentar de novo</a>.</p>
         <button class="btn" type="button" data-fechar>Voltar para a lista</button>
       </div>

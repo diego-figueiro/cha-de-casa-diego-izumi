@@ -1,7 +1,7 @@
-data,nome,item_id,valor,confirmado
-01/12/2026,Exemplo Maria,cooktop,"R$ 50,00",sim
-01/12/2026,Anônimo,copos,"R$ 100,00",sim
-02/12/2026,Exemplo João,cooktop,"R$ 200,00",sim
-02/12/2026,Exemplo Maria,casa,"R$ 30,00",sim
-03/12/2026,Exemplo Tia Rosa,copos,"R$ 50,00",sim
-03/12/2026,Exemplo Pendente,panelas,"R$ 80,00",não
+data,nome,item_id,valor,status
+01/12/2026,Exemplo Maria,cooktop,"50,00",ok
+01/12/2026,Anônimo,copos,"100,00",ok
+02/12/2026,Exemplo João,cooktop,"200,00",ok
+02/12/2026,Exemplo Maria,casa,"30,00",ok
+03/12/2026,Exemplo Tia Rosa,copos,"50,00",
+03/12/2026,Exemplo Pix que não chegou,panelas,"80,00",não

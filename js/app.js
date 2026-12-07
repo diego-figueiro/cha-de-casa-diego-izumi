@@ -99,30 +99,25 @@
         return {
           id: norm(r.id), nome: r.nome, categoria: r.categoria || "", emoji: r.emoji || "🎁", foto: r.foto || "",
           descricao: r.descricao || "", meta: parseValor(r.meta),
-          arrecadado: 0, pessoas: 0,
+          arrecadado: 0, pendente: 0, pessoas: 0,
         };
       });
       var livre = C.itemLivre || { id: "casa", nome: "Para a casa toda", emoji: "🏡", descricao: "" };
       var itemLivre = { id: norm(livre.id), nome: livre.nome, emoji: livre.emoji, foto: "",
-        descricao: livre.descricao, meta: 0, arrecadado: 0, pessoas: 0, livre: true };
+        descricao: livre.descricao, meta: 0, arrecadado: 0, pendente: 0, pessoas: 0, livre: true };
       porId = {};
       itens.forEach(function (i) { porId[i.id] = i; });
       porId[itemLivre.id] = itemLivre;
       itens.push(itemLivre);
 
-      contribs = res[1].map(function (r) {
-        var conf = norm(r.confirmado);
-        return {
-          data: r.data || "", nome: (r.nome || "").trim() || ANON, itemId: norm(r.item_id || r.item),
-          valor: parseValor(r.valor),
-          ok: conf === "" || conf === "sim" || conf === "s" || conf === "x" || conf === "ok" || conf === "true",
-        };
-      }).filter(function (c) { return c.ok && c.valor > 0; });
+      // Cada linha da planilha: status vazio = em andamento, "ok" = confirmado, "não" = descartado.
+      contribs = res[1].map(lerContribuicao).filter(function (c) { return c.estado !== "descartado" && c.valor > 0; });
+      contribs = contribs.concat(meusPendentesAindaNaoNaPlanilha(contribs));
 
       var pessoasPorItem = {};
       contribs.forEach(function (c) {
         var it = porId[c.itemId] || porId[norm(livre.id)]; // item desconhecido conta como "casa toda"
-        it.arrecadado += c.valor;
+        if (c.estado === "confirmado") it.arrecadado += c.valor; else it.pendente += c.valor;
         pessoasPorItem[it.id] = pessoasPorItem[it.id] || {};
         pessoasPorItem[it.id][ehAnonimo(c.nome) ? "anon" + Math.random() : norm(c.nome)] = 1;
         c.itemNome = it.nome;
@@ -139,29 +134,92 @@
     });
   }
 
+  var SIM = ["ok", "sim", "s", "x", "confirmado", "confirmada", "true", "pago"];
+  var NAO = ["nao", "n", "no", "cancelado", "cancelada", "descartado", "nao recebido", "false"];
+
+  function lerContribuicao(r) {
+    var estado;
+    if ("status" in r) {               // planilha nova (formulário): vazio = em andamento
+      var s = norm(r.status);
+      estado = SIM.indexOf(s) >= 0 ? "confirmado" : NAO.indexOf(s) >= 0 ? "descartado" : "pendente";
+    } else {                           // formato antigo: coluna "confirmado" (vazio = confirmado)
+      var cf = norm(r.confirmado);
+      estado = cf === "" || SIM.indexOf(cf) >= 0 ? "confirmado" : "descartado";
+    }
+    var data = r.data || r["carimbo de data/hora"] || r.timestamp || r["carimbo de data/hora (timestamp)"] || "";
+    return {
+      data: String(data).split(" ")[0], nome: (r.nome || "").trim() || ANON,
+      itemId: norm(r.item_id || r.item), valor: parseValor(r.valor), estado: estado,
+    };
+  }
+
+  // ---------- Pendentes deste aparelho (retorno imediato para quem acabou de contribuir) ----------
+  var CHAVE_LOCAL = "cha-casa-pendentes";
+  function lerLocais() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || "[]"); } catch (e) { return []; }
+  }
+  function salvarLocais(l) { try { localStorage.setItem(CHAVE_LOCAL, JSON.stringify(l)); } catch (e) {} }
+  function meusPendentesAindaNaoNaPlanilha(daPlanilha) {
+    if (!formularioAtivo()) return [];
+    var agora = Date.now(), usados = {};
+    var locais = lerLocais().filter(function (p) { return agora - p.ts < 60 * 60 * 1000; }); // guarda por até 1 h
+    var restantes = locais.filter(function (p) {
+      // já chegou na planilha? (mesmo item, nome e valor)
+      for (var i = 0; i < daPlanilha.length; i++) {
+        var c = daPlanilha[i];
+        if (!usados[i] && c.itemId === p.itemId && norm(c.nome) === norm(p.nome) && Math.abs(c.valor - p.valor) < 0.01) {
+          usados[i] = 1; return false;
+        }
+      }
+      return true;
+    });
+    salvarLocais(restantes);
+    return restantes.map(function (p) {
+      return { data: "agora", nome: p.nome, itemId: p.itemId, valor: p.valor, estado: "pendente" };
+    });
+  }
+
   function ehAnonimo(n) { var x = norm(n); return x === "anonimo" || x === "anonima" || x === ""; }
 
   // ---------------- Renderização ----------------
-  function barra(container, pct) {
-    var p = Math.max(0, Math.min(100, pct));
-    container.setAttribute("aria-valuenow", Math.round(p));
-    requestAnimationFrame(function () { container.firstElementChild.style.width = p + "%"; });
+  // Barra com duas partes: confirmado (cheia) + em andamento (listrada).
+  function novaBarra(rotulo, grande) {
+    var pb = el("div", "progress" + (grande ? " big" : ""));
+    pb.setAttribute("role", "progressbar"); pb.setAttribute("aria-valuemin", "0"); pb.setAttribute("aria-valuemax", "100");
+    if (rotulo) pb.setAttribute("aria-label", rotulo);
+    pb.append(el("span", "conf"), el("span", "pend"));
+    return pb;
+  }
+  function barra(container, pctConf, pctPend) {
+    var c = Math.max(0, Math.min(100, pctConf));
+    var p = Math.max(0, Math.min(100 - c, pctPend || 0));
+    container.setAttribute("aria-valuenow", Math.round(c));
+    container.setAttribute("aria-valuetext", Math.floor(c) + "% confirmado" + (p ? ", mais " + Math.floor(p) + "% aguardando confirmação" : ""));
+    requestAnimationFrame(function () {
+      container.querySelector(".conf").style.width = c + "%";
+      container.querySelector(".pend").style.width = p + "%";
+    });
+  }
+  function textoPendente(v) {
+    var s = el("span", "pend-txt"); s.append("⏳ + ", el("b", null, brl(v)), " aguardando confirmação"); return s;
   }
 
   function renderTudo() { renderTotal(); renderChips(); renderItens(); renderRanking(); renderMural(); }
 
   function renderTotal() {
-    var meta = 0, arrec = 0;
-    itens.forEach(function (i) { meta += i.meta; arrec += i.arrecadado; });
+    var meta = 0, arrec = 0, pend = 0;
+    itens.forEach(function (i) { meta += i.meta; arrec += i.arrecadado; pend += i.pendente; });
     var pessoas = {};
     contribs.forEach(function (c) { pessoas[ehAnonimo(c.nome) ? "a" + Math.random() : norm(c.nome)] = 1; });
-    var pct = meta ? (arrec / meta) * 100 : 0;
-    barra($("#total-bar"), pct);
+    var pct = meta ? (arrec / meta) * 100 : 0, pctP = meta ? (pend / meta) * 100 : 0;
+    barra($("#total-bar"), pct, pctP);
     var s = $("#total-stats"); s.textContent = "";
-    var a = el("span"); a.append(el("span", "pct", Math.floor(pct) + "% ")); s.append(a);
+    s.append(el("span", "pct", Math.floor(pct) + "% confirmado"));
     var b = el("span"); b.append(el("b", null, brl(arrec)), " de " + brl(meta)); s.append(b);
+    if (pend > 0) s.append(textoPendente(pend));
     var np = Object.keys(pessoas).length;
     s.append(el("span", null, np ? "💛 " + plural(np, "pessoa contribuiu", "pessoas contribuíram") : "💛 Seja a primeira pessoa a contribuir!"));
+    $("#legenda").hidden = !(pend > 0);
   }
 
   function renderChips() {
@@ -178,11 +236,13 @@
     });
   }
 
+  function falta(it) { return it.livre ? 0 : Math.max(0, Math.round((it.meta - it.arrecadado - it.pendente) * 100) / 100); }
+
   function renderItens() {
     var lista = $("#lista-itens"); lista.textContent = "";
     itens.filter(function (it) {
       if (!filtro || it.livre) return true;
-      if (filtro === "__abertos") return !(it.meta > 0 && it.arrecadado >= it.meta);
+      if (filtro === "__abertos") return falta(it) > 0;
       return it.categoria === filtro;
     }).forEach(function (it) {
       var card = el("article", "card item" + (it.livre ? " livre" : ""));
@@ -200,28 +260,27 @@
       if (it.descricao) card.append(el("p", "desc", it.descricao));
 
       var completo = !it.livre && it.meta > 0 && it.arrecadado >= it.meta;
+      var ajudou = it.pessoas ? "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram") : "Seja a primeira pessoa a ajudar!";
+      var st = el("div", "stats");
       if (!it.livre) {
         var pct = it.meta ? (it.arrecadado / it.meta) * 100 : 0;
-        var pb = el("div", "progress"); pb.setAttribute("role", "progressbar");
-        pb.setAttribute("aria-valuemin", "0"); pb.setAttribute("aria-valuemax", "100");
-        pb.setAttribute("aria-label", "Progresso de " + it.nome);
-        pb.append(el("span")); card.append(pb); barra(pb, pct);
-        var st = el("div", "stats");
+        var pb = novaBarra("Progresso de " + it.nome); card.append(pb);
+        barra(pb, pct, it.meta ? (it.pendente / it.meta) * 100 : 0);
         st.append(el("span", "pct", Math.floor(Math.min(pct, 100)) + "%"));
-        var a = el("span"); a.append(el("b", null, brl(it.arrecadado)), " arrecadados"); st.append(a);
-        if (!completo) st.append(el("span", null, "Faltam " + brl(it.meta - it.arrecadado)));
-        st.append(el("span", null, it.pessoas ? "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram") : "Seja a primeira pessoa a ajudar!"));
-        card.append(st);
+        var a = el("span"); a.append(el("b", null, brl(it.arrecadado)), " confirmados"); st.append(a);
+        if (it.pendente > 0) st.append(textoPendente(it.pendente));
+        if (!completo && falta(it) > 0) st.append(el("span", null, "Faltam " + brl(falta(it))));
       } else {
-        var st2 = el("div", "stats");
-        var a2 = el("span"); a2.append(el("b", null, brl(it.arrecadado)), " para a casa"); st2.append(a2);
-        st2.append(el("span", null, it.pessoas ? "👥 " + plural(it.pessoas, "pessoa ajudou", "pessoas ajudaram") : "Seja a primeira pessoa a ajudar!"));
-        card.append(st2);
+        var a2 = el("span"); a2.append(el("b", null, brl(it.arrecadado)), " para a casa"); st.append(a2);
+        if (it.pendente > 0) st.append(textoPendente(it.pendente));
       }
+      st.append(el("span", null, ajudou));
+      card.append(st);
       if (completo) {
         card.classList.add("completo");
         card.append(el("div", "selo", "🎉 Cota completa! Obrigado!"));
       } else {
+        if (!it.livre && falta(it) === 0) card.append(el("div", "selo selo-quase", "⏳ Quase lá! Aguardando confirmação dos últimos Pix."));
         var btn = el("button", "btn", it.livre ? "Contribuir com valor livre" : "Contribuir");
         btn.type = "button";
         btn.addEventListener("click", function () { abrir(it); });
@@ -234,7 +293,7 @@
   function renderRanking() {
     var soma = {};
     contribs.forEach(function (c) {
-      if (ehAnonimo(c.nome)) return; // anônimos não entram no Top 10
+      if (c.estado !== "confirmado" || ehAnonimo(c.nome)) return; // só confirmados; anônimos fora do Top 10
       var k = norm(c.nome);
       if (!soma[k]) soma[k] = { nome: c.nome, total: 0, n: 0 };
       soma[k].total += c.valor; soma[k].n++;
@@ -255,13 +314,16 @@
 
   function renderMural() {
     var ul = $("#mural"); ul.textContent = "";
-    var lista = contribs.slice().reverse().slice(0, C.tamanhoMural || 30); // mais recentes primeiro (últimas linhas da planilha)
+    var lista = contribs.slice().reverse().slice(0, C.tamanhoMural || 30); // mais recentes primeiro (últimas linhas)
     if (!lista.length) { ul.append(el("li", "vazio", "O mural está esperando a primeira contribuição.")); return; }
     lista.forEach(function (c) {
       var it = porId[c.itemId];
-      var li = el("li");
+      var li = el("li", c.estado === "pendente" ? "pendente" : null);
       li.append(el("span", "pos", it ? it.emoji : "🎁"));
-      var q = el("span", "quem"); q.append(el("b", null, ehAnonimo(c.nome) ? ANON : c.nome), el("small", null, c.itemNome + (c.data ? " · " + c.data : "")));
+      var q = el("span", "quem");
+      q.append(el("b", null, ehAnonimo(c.nome) ? ANON : c.nome));
+      q.append(el("small", null, c.itemNome + (c.data ? " · " + c.data : "")));
+      if (c.estado === "pendente") q.append(el("span", "tag", "⏳ aguardando confirmação"));
       li.append(q, el("span", "quanto", brl(c.valor)));
       ul.append(li);
     });
@@ -284,10 +346,10 @@
       b.addEventListener("click", function () { escolherValor(v, b); });
       at.append(b);
     });
-    var falta = it.livre ? 0 : Math.round((it.meta - it.arrecadado) * 100) / 100;
-    if (falta > 0) {
-      var bf = el("button", "falta", "Completar a cota: " + brl(falta)); bf.type = "button";
-      bf.addEventListener("click", function () { escolherValor(falta, bf); });
+    var f = falta(it);
+    if (f > 0) {
+      var bf = el("button", "falta", "Completar a cota: " + brl(f)); bf.type = "button";
+      bf.addEventListener("click", function () { escolherValor(f, bf); });
       at.append(bf);
     }
     passo(1);
@@ -329,6 +391,44 @@
     else plano_b();
   }
 
+  // ---------------- Registro automático no Formulário Google ----------------
+  // config.js -> formularioLinkPreenchido: link "pré-preenchido" do formulário, gerado com
+  // item_id = ITEM, nome = NOME, valor = VALOR. Daqui tiramos o endereço e o código de cada campo.
+  var form = null;
+  function formularioAtivo() {
+    if (form !== null) return !!form.url;
+    form = {};
+    var link = String(C.formularioLinkPreenchido || "").trim();
+    var m = link.match(/^(https:\/\/docs\.google\.com\/forms\/(?:u\/\d+\/)?d\/e\/[\w-]+)\/viewform\?(.+)$/);
+    if (!m) { if (link) console.warn("formularioLinkPreenchido inválido"); return false; }
+    var campos = {};
+    m[2].split("&").forEach(function (par) {
+      var kv = par.split("="), k = decodeURIComponent(kv[0] || ""), v = norm(decodeURIComponent((kv[1] || "").replace(/\+/g, " ")));
+      if (/^entry\.\d+$/.test(k)) campos[v] = k;
+    });
+    if (!campos.item || !campos.nome || !campos.valor) { console.warn("Link pré-preenchido sem ITEM/NOME/VALOR"); return false; }
+    form = { url: m[1] + "/formResponse", item: campos.item, nome: campos.nome, valor: campos.valor };
+    return true;
+  }
+
+  function registrarNoFormulario() {
+    if (!formularioAtivo() || atual.enviado) return !!atual.enviado;
+    atual.enviado = true; // evita registro duplicado se tocar duas vezes
+    var corpo = new URLSearchParams();
+    corpo.append(form.item, atual.item.id);
+    corpo.append(form.nome, atual.nome);
+    corpo.append(form.valor, atual.valor.toFixed(2).replace(".", ","));
+    try {
+      fetch(form.url, { method: "POST", mode: "no-cors", keepalive: true, body: corpo })
+        .catch(function () { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); });
+    } catch (e) { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); }
+    var locais = lerLocais();
+    locais.push({ itemId: atual.item.id, nome: atual.nome, valor: atual.valor, ts: Date.now() });
+    salvarLocais(locais);
+    carregar(); // já mostra a barra subindo neste aparelho
+    return true;
+  }
+
   var toastTimer;
   function toast(t) {
     var e = $("#toast"); e.textContent = t; e.hidden = false;
@@ -362,6 +462,10 @@
     $("#ja-fiz").addEventListener("click", function () {
       $("#obrigado-texto").textContent = "Sua contribuição de " + brl(atual.valor) + " para " + atual.item.nome +
         " significa muito pra gente" + (atual.nome !== ANON ? ", " + atual.nome : "") + "!";
+      var registrou = registrarNoFormulario();
+      $("#obrigado-status").textContent = registrou
+        ? "Ela já aparece no site como ⏳ “aguardando confirmação” e vira ✅ confirmada assim que conferirmos o Pix no extrato. Para os outros convidados, pode levar alguns minutos para aparecer."
+        : "Sua contribuição vai aparecer nas barras e no ranking assim que conferirmos o Pix no extrato. Isso pode levar algumas horas — tenha paciência com a gente! 😊";
       setTimeout(function () { passo(4); }, 300);
     });
     document.querySelectorAll("[data-voltar]").forEach(function (b) {

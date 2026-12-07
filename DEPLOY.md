@@ -28,7 +28,7 @@ Clique em **Commit changes…** → **Commit changes**.
 4. Em **Build and deployment → Source**, escolha **Deploy from a branch**.
 5. Em **Branch**, escolha **main** e a pasta **/ (root)** → **Save**.
 6. Espere 1–2 minutos e recarregue a página de Settings → Pages. Vai aparecer: *"Your site is live at https://diego-figueiro.github.io/cha-de-casa-diego-izumi/"*.
-7. Abra o link. Enquanto a planilha não estiver ligada, o site usa a lista de itens e as contribuições da pasta `dados/` do repositório (que já funcionam sozinhas — veja o README).
+7. Abra o link. ✅ (Já está ligado: https://diego-figueiro.github.io/cha-de-casa-diego-izumi/)
 
 Pronto: a partir de agora, **cada alteração salva no GitHub atualiza o site automaticamente**. Na aba **Actions** do repositório dá para ver a publicação acontecendo (bolinha amarela = publicando, verde = pronto).
 
@@ -38,54 +38,77 @@ Pronto: a partir de agora, **cada alteração salva no GitHub atualiza o site au
 Se preferir um link `.pages.dev`: crie conta grátis em pages.cloudflare.com → **Create a project → Connect to Git** → autorize o GitHub → escolha este repositório → *Framework preset*: **None**, *Build command*: vazio, *Build output directory*: `/` → **Save and Deploy**. Também atualiza sozinho a cada alteração no GitHub. Use um ou outro, não precisa dos dois.
 </details>
 
-## 2. Criar e ligar a planilha
+## 2. Criar o formulário e a planilha (registro automático)
 
-1. Acesse sheets.google.com → **Em branco**. Dê o nome "Chá de casa – contribuições".
-2. **Arquivo → Importar → Fazer upload** → envie `dados/itens.csv` (baixe do GitHub: abra o arquivo → botão **Download raw file**). Escolha **Substituir planilha atual** e "Separador: detectar automaticamente".
-3. Renomeie a aba para **Itens** (clique duplo no nome da aba). Ajuste os itens, emojis, descrições e metas.
-4. **Arquivo → Importar → Fazer upload** → envie `dados/contribuicoes.csv` → **Inserir nova página**. Renomeie a aba para **Contribuicoes**.
-5. A aba Contribuicoes começa só com o cabeçalho — é assim mesmo.
-6. (Recomendado) Selecione a coluna `item_id` → **Dados → Validação de dados** → *Menu suspenso (de um intervalo)* → `Itens!A2:A50` → e adicione também `casa`. Assim você escolhe o item numa lista.
-7. **Arquivo → Compartilhar → Publicar na Web**:
-   - Em "Link": escolha **Itens** + **Valores separados por vírgula (.csv)** → **Publicar** → **OK** → copie o link.
-   - Troque para **Contribuicoes** + **.csv** → copie o segundo link.
-   - Em "Conteúdo publicado e configurações", deixe marcado **Republicar automaticamente**.
-8. No GitHub, edite `js/config.js` e cole os links:
-   ```js
-   planilhaItensCSV: "https://docs.google.com/spreadsheets/d/e/....../pub?gid=0&single=true&output=csv",
-   planilhaContribuicoesCSV: "https://docs.google.com/spreadsheets/d/e/....../pub?gid=123456&single=true&output=csv",
-   ```
-   → **Commit changes**.
-9. Em 1–2 minutos o site passa a ler a planilha em vez dos arquivos da pasta `dados/`.
+Faça no **computador** (uns 10 minutos, uma vez só). Use a conta Google de vocês.
 
-> **Não compartilhe a planilha para edição** com ninguém além de vocês dois. "Publicar na Web" é só leitura.
+**2.1 Criar o formulário**
+1. Acesse **forms.google.com** → **Em branco**.
+2. Título: `Chá de casa – contribuições`.
+3. Crie **3 perguntas do tipo "Resposta curta"**, com estes títulos **exatamente** (minúsculas, sem acento):
+   1. `item_id`
+   2. `nome`
+   3. `valor`
+   (Não marque "Obrigatória".)
+4. Aba **Configurações** → **Respostas**:
+   - "Coletar endereços de e-mail": **Não coletar**.
+   - "Restringir a usuários do (…)" / "Exigir login": **desligado**.
+   - "Limitar a 1 resposta": **desligado**.
+
+**2.2 Ligar à planilha**
+1. Aba **Respostas** → **Vincular ao Planilhas** (ícone verde) → **Criar uma nova planilha** → **Criar**.
+2. Na planilha que abriu, na primeira linha, na primeira coluna vazia depois de `valor` (coluna **E**), escreva: `status`.
+
+**2.3 Publicar a planilha (para o site ler)**
+1. Na planilha: **Arquivo → Compartilhar → Publicar na Web**.
+2. Em "Link": escolha a aba **Respostas ao formulário 1** e o formato **Valores separados por vírgula (.csv)** → **Publicar** → **OK** → **copie o link** (termina em `output=csv`).
+3. Em "Conteúdo publicado e configurações", deixe marcado **Republicar automaticamente quando houver alterações**.
+
+> Não compartilhe a planilha para edição com ninguém além de vocês dois. "Publicar na Web" é só leitura.
+
+**2.4 Pegar o link pré-preenchido do formulário**
+1. Volte ao formulário → menu **⋮** (três pontinhos, canto superior direito) → **Obter link pré-preenchido**.
+2. Preencha as respostas **exatamente** assim (em maiúsculas):
+   - item_id: `ITEM`
+   - nome: `NOME`
+   - valor: `VALOR`
+3. Clique **Gerar link** (ou **Receber link**) → **Copiar link**. Ele é parecido com:
+   `https://docs.google.com/forms/d/e/1FAIp.../viewform?usp=pp_url&entry.123=ITEM&entry.456=NOME&entry.789=VALOR`
+
+**2.5 Colar os dois links no site**
+- No GitHub: `js/config.js` → ✏️ e cole:
+  ```js
+  formularioLinkPreenchido: "https://docs.google.com/forms/d/e/....../viewform?usp=pp_url&entry...=ITEM&entry...=NOME&entry...=VALOR",
+  planilhaContribuicoesCSV: "https://docs.google.com/spreadsheets/d/e/....../pub?gid=...&single=true&output=csv",
+  ```
+  → **Commit changes**.
+- **Ou só mande os dois links para o Claude** que ele cola e publica.
 
 ## 3. Testar tudo antes de divulgar ✅
 
-1. **Celular**: abra o link no seu celular (de preferência mandando para você mesmo no WhatsApp e abrindo por lá).
-2. **Contribuição de teste**: escolha um item → R$ 1 → nome "Teste" → toque em **Copiar código Pix** e cole no app do banco: confira se aparece o recebedor certo e se **você precisa digitar o valor** → faça o Pix de R$ 1 (opcional — pode ser para sua própria conta, é o mesmo QR).
-3. Toque em **Já fiz o Pix**: o WhatsApp deve abrir com a mensagem pronta para o número configurado. Confira o número.
-4. A tela de **Obrigado** aparece no site.
-5. **Planilha**: adicione a linha `hoje | Teste | cooktop | 1 | sim` na aba Contribuicoes.
-6. Espere **~5 minutos** e recarregue o site: a barra do cooktop, o total, o ranking e o mural devem mostrar "Teste".
-7. Teste "Cota completa": mude temporariamente a `meta` de um item para `1` → depois de ~5 min o item aparece como 🎉 Cota completa, sem botão. Volte a meta ao normal.
-8. **Apague a linha de teste** da planilha.
-9. Teste também no iPhone de alguém (o botão do WhatsApp e o "Copiar" funcionam diferente em cada celular).
+1. Abra o site no celular (de preferência pelo link mandado no WhatsApp).
+2. Escolha um item → R$ 1 → nome "Teste" → **Copiar código Pix** → cole no app do banco e confira o recebedor (DIEGFIGUEIRO) → pague (opcional).
+3. Toque em **Já fiz o Pix**: o WhatsApp abre com a mensagem pronta para o número de vocês.
+4. Volte ao site: no **seu** celular, a barra do item já mostra o trecho listrado "⏳ aguardando confirmação".
+5. Abra a planilha: em segundos aparece uma linha nova com `item_id`, `nome`, `valor`. ✅ O registro automático funciona.
+6. Escreva `ok` na coluna **status** dessa linha. Em ~5 minutos, abra o site em **outro** aparelho: a parte da barra fica verde e "Teste" entra no Top 10.
+7. Troque para `não` → em ~5 minutos a contribuição some do site e a barra desce.
+8. **Apague a linha de teste** da planilha (clique no número da linha → botão direito → Excluir linha).
 
-> Ainda não testamos o site com a **sua** planilha publicada (só com os arquivos de exemplo). Os passos 5–6 são exatamente essa verificação. Se aparecer "Não conseguimos carregar a lista", confira se os links terminam em `output=csv` e se a planilha está publicada.
+> Se a linha não aparecer na planilha (passo 5), confira se o link pré-preenchido foi gerado com `ITEM`, `NOME`, `VALOR` e se o formulário não exige login. Se o site mostrar "Não conseguimos carregar a lista", confira se o link da planilha termina em `output=csv`.
 
-## 4. Dia a dia (dá para fazer tudo pelo celular)
+## 4. Dia a dia (pelo celular)
 
-**Registrar uma contribuição** (o mais comum):
-1. Chegou a mensagem no WhatsApp → confira o Pix no extrato do banco.
-2. Abra o app **Google Planilhas** → aba Contribuicoes → adicione uma linha no final: data, nome (como a pessoa pediu), item_id, valor, `sim`.
-3. Em ~5 minutos aparece no site. Não precisa mexer no GitHub.
+**Confirmar contribuições** (o mais comum):
+1. Chegou mensagem no WhatsApp → confira o Pix no extrato.
+2. App **Google Planilhas** → planilha de respostas → coluna **status** da linha: `ok` (recebido) ou `não` (não chegou).
+3. Em ~5 minutos o site atualiza. Não precisa mexer no GitHub.
 
-**Mudar itens/metas**: na aba Itens da planilha (também pelo app). Não mude o `id` de itens que já têm contribuições.
+**Alguém pagou sem usar o site?** Adicione uma linha no final com item_id, nome, valor e `ok`.
 
-**Mudar textos, data, WhatsApp**: pelo navegador do celular, em github.com → repositório → `js/config.js` → ✏️ → **Commit changes**. (O app do GitHub não edita arquivos; use o site no navegador, em "modo computador" se ficar apertado.)
+**Mudar itens/metas/fotos**: em `dados/itens.csv` no GitHub (✏️ → Commit). Fotos novas: **Add file → Upload files** na pasta `img/itens/`.
 
-**Trocar fotos de itens**: envie a imagem para a pasta `img/` do repositório (**Add file → Upload files**) e coloque `img/nome-da-foto.jpg` na coluna `foto`.
+**Mudar textos, data, WhatsApp**: `js/config.js` no GitHub (✏️ → Commit). No celular use o navegador (o app do GitHub não edita arquivos).
 
 ## 5. Divulgar o link
 
@@ -114,7 +137,8 @@ Se preferir um link `.pages.dev`: crie conta grátis em pages.cloudflare.com →
 
 1. **Site**: GitHub → repositório → **Settings → Pages** → em *Source* escolha **None** (ou "Unpublish site"). O link para de funcionar na hora.
 2. **Repositório** (se quiser apagar o código também): **Settings** → role até **Danger Zone** → **Delete this repository** → digite o nome para confirmar. (Ou **Archive** / torne privado, se quiser guardar.)
-3. **Planilha**: **Arquivo → Compartilhar → Publicar na Web → Interromper publicação**. Depois, se quiser, mova a planilha para a lixeira do Google Drive (baixe uma cópia antes, como lembrança: *Arquivo → Fazer download → Excel*).
-4. **Cloudflare Pages** (só se usou): painel → projeto → **Settings → Delete project**.
-5. **Domínio** (só se comprou): desative a renovação automática no registro.br e deixe expirar.
-6. Opcional: remova a mensagem fixada/link dos grupos de WhatsApp e da bio do Instagram.
+3. **Formulário**: aba **Respostas** → desligue **Aceitando respostas**. Depois, se quiser, mova o formulário para a lixeira do Drive.
+4. **Planilha**: **Arquivo → Compartilhar → Publicar na Web → Interromper publicação**. Depois, se quiser, mova a planilha para a lixeira do Google Drive (baixe uma cópia antes, como lembrança: *Arquivo → Fazer download → Excel*).
+5. **Cloudflare Pages** (só se usou): painel → projeto → **Settings → Delete project**.
+6. **Domínio** (só se comprou): desative a renovação automática no registro.br e deixe expirar.
+7. Opcional: remova a mensagem fixada/link dos grupos de WhatsApp e da bio do Instagram.

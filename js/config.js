@@ -23,9 +23,15 @@ window.CONFIG = {
   pixCopiaECola:
     "00020126420014br.gov.bcb.pix0120difigueiro@gmail.com5204000053039865802BR5912DIEGFIGUEIRO6009Sao Paulo610901227-20062230519daqr277734553875421630402AF",
 
+  // ---------- Registro automático: Formulário Google ----------
+  // Link "pré-preenchido" do formulário, gerado com item_id = ITEM, nome = NOME, valor = VALOR
+  // (veja DEPLOY.md, seção 2). Vazio = o "Já fiz o Pix" só abre o WhatsApp, sem registrar nada.
+  formularioLinkPreenchido: "",
+
   // ---------- Planilha do Google (publicada na web como CSV) ----------
-  // Cole aqui os dois links "Publicar na web → CSV" (um por aba).
-  // Enquanto estiverem vazios, o site usa os arquivos de exemplo da pasta /dados.
+  // Contribuições: link "Publicar na web → CSV" da aba de respostas do formulário.
+  // Itens: opcional (vazio = usa dados/itens.csv do repositório).
+  // Vazios = o site usa os arquivos da pasta /dados.
   planilhaItensCSV: "",
   planilhaContribuicoesCSV: "",
 

@@ -2,7 +2,7 @@
 
 Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da casa, contribuem via **Pix** e entram no **ranking/mural de carinho**.
 
-- **Sem servidor, sem banco de dados, sem e-mail.** Uma **Planilha Google publicada como CSV** faz o papel de "banco de dados".
+- **Sem servidor, sem banco de dados, sem e-mail.** Um **Formulário Google** recebe os registros e a **planilha de respostas, publicada como CSV**, faz o papel de "banco de dados".
 - Hospedagem gratuita no **GitHub Pages**: ao salvar qualquer mudança no GitHub, o site se atualiza sozinho em 1–2 minutos.
 - Feito para celular (a maioria dos convidados vai abrir pelo WhatsApp).
 
@@ -13,16 +13,18 @@ Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da
 ## Como funciona
 
 ```
-Convidado escolhe item → escolhe valor → escolhe nome (ou Anônimo)
+Convidado escolhe item → valor → nome (ou Anônimo)
    → vê o Pix (copia e cola + QR Code) com o valor em destaque
    → paga no app do banco → toca em "Já fiz o Pix"
+   → o site registra no Formulário Google (status: aguardando)
    → WhatsApp abre com mensagem pronta para vocês → tela de "Obrigado!"
 
-Vocês conferem o extrato → adicionam uma linha na aba "Contribuicoes"
-   → em alguns minutos as barras, o ranking e o mural se atualizam
+A barra sobe na parte listrada (⏳ aguardando confirmação)
+Vocês conferem o extrato → escrevem "ok" ou "não" na coluna status
+   → em ~5 minutos a barra fica verde (confirmado) ou desce (não recebido)
 ```
 
-Não existe validação automática do Pix: **só aparece no site o que vocês colocarem na planilha.**
+Não existe validação automática do Pix: o que o convidado registra aparece como **"aguardando confirmação"** até vocês marcarem `ok` ou `não`. Só o confirmado entra no Top 10.
 
 ## Estrutura dos arquivos
 
@@ -35,7 +37,7 @@ Não existe validação automática do Pix: **só aparece no site o que vocês c
 | `img/pix-qrcode.png` | QR Code Pix (gerado a partir do código "copia e cola" do banco) |
 | `img/itens/*.jpg` | Fotos de exemplo dos itens (licenças livres — veja [CREDITOS.md](CREDITOS.md)) |
 | `dados/itens.csv` | Lista de itens (25 itens com fotos e metas). Também é o modelo da aba **Itens** da planilha |
-| `dados/contribuicoes.csv` | Contribuições confirmadas (começa vazio). Também é o modelo da aba **Contribuicoes** |
+| `dados/contribuicoes.csv` | Contribuições do modo simples, sem formulário (começa vazio) |
 | `dados/exemplo-contribuicoes.csv` | Linhas de exemplo, só para ver como preencher |
 
 ## Editando textos, data e WhatsApp (`js/config.js`)
@@ -48,56 +50,66 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `whatsapp` | `"5511912345678"` | 55 + DDD + número, só dígitos. Vazio = o WhatsApp abre e a pessoa escolhe o contato |
 | `mensagem` | texto de boas-vindas | |
 | `pixCopiaECola` | código do banco | Já preenchido com o código lido do seu QR Code |
-| `planilhaItensCSV` / `planilhaContribuicoesCSV` | links `.../pub?gid=...&output=csv` | Vazio = usa os arquivos de exemplo da pasta `dados/` |
+| `formularioLinkPreenchido` | link pré-preenchido do formulário | Liga o registro automático do "Já fiz o Pix" |
+| `planilhaContribuicoesCSV` | link `.../pub?...&output=csv` da aba de respostas | Vazio = usa `dados/contribuicoes.csv` |
+| `planilhaItensCSV` | opcional | Vazio = usa `dados/itens.csv` |
 | `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido |
 
 Mensagem que o convidado envia no WhatsApp:
 > Oi Diego e Izumi! Acabei de contribuir com R$ 50,00 para o item Fogão. Meu nome no ranking: Maria.
 
-## A planilha (o "banco de dados")
+## Contribuições: formulário + planilha (barra "em andamento" e "confirmado")
 
-Crie uma Planilha Google com **duas abas**, com estes nomes e colunas exatamente (a primeira linha é o cabeçalho):
+Fluxo completo:
 
-### Aba `Itens`
+1. O convidado toca em **"Já fiz o Pix"** → o site envia, sem aparecer nada para ele, **item, nome e valor** para um **Formulário Google** e abre o WhatsApp com a mensagem pronta para vocês.
+2. O formulário grava uma linha na **planilha de respostas**. Vocês acrescentam nela uma coluna **status**.
+3. O site lê essa planilha (publicada como CSV) e mostra **cada item com duas cores na barra**:
+   - verde cheio = **confirmado** (status `ok`)
+   - listrado claro = **⏳ aguardando confirmação** (status vazio)
+4. Vocês conferem o extrato e escrevem na coluna **status**:
+   - `ok` → vira confirmado (entra no Top 10)
+   - `não` → o Pix não chegou: a linha some do site e a barra desce
+   - vazio → continua "aguardando confirmação"
+
+Quem acabou de contribuir já vê a própria contribuição na barra **na hora** (fica guardada no celular dele por até 1 hora). Para os outros convidados, aparece em **~5 minutos** (tempo que o Google leva para atualizar a planilha publicada).
+
+### A planilha de respostas
+
+O formulário cria as colunas sozinho. Fica assim (a coluna `status` vocês criam uma vez):
+
+| Carimbo de data/hora | item_id | nome | valor | status |
+|---|---|---|---|---|
+| 07/12/2026 18:03:22 | cooktop | Maria | 50,00 | ok |
+| 07/12/2026 18:10:05 | copos | Anônimo | 100,00 | |
+| 07/12/2026 19:41:50 | sofa | João | 200,00 | não |
+
+- Pode **adicionar linhas à mão** também (ex.: alguém pagou sem passar pelo site): preencha item_id, nome, valor e `ok`.
+- `item_id` é o código do item (coluna `id` de `dados/itens.csv`), ou `casa` para valor livre.
+- **Não edite as perguntas do formulário** depois de ligado (o Google cria colunas novas e o site deixa de achar os dados).
+- **Nunca coloque telefone, CPF ou e-mail dos convidados na planilha** — ela fica pública (só leitura).
+
+O passo a passo para criar o formulário está no [DEPLOY.md](DEPLOY.md#2-criar-o-formulário-e-a-planilha-registro-automático).
+
+### Itens
+Os itens ficam em `dados/itens.csv` no repositório (edite pelo GitHub: ✏️ → Commit). Colunas:
 
 | id | nome | categoria | emoji | foto | descricao | meta |
 |---|---|---|---|---|---|---|
 | cooktop | Cooktop | Cozinha | 🔥 | img/itens/cooktop.jpg | Para os jantares a dois. | 1200 |
-| copos | Kit de copos | Cozinha | 🥂 | img/itens/copos.jpg | Para brindar cada conquista. | 150 |
 
-- `id`: código curto, **sem espaço e sem acento** (é ele que liga a contribuição ao item). Não mude o id depois que houver contribuições.
-- `categoria` (opcional): vira um botão de filtro no topo da lista (Cozinha, Sala, Decoração…). Escreva igual em todos os itens da mesma categoria.
-- `foto` (opcional): link de uma imagem (ex.: `img/itens/fogao.jpg` enviada para o repositório, ou um link público). Se vazio, usa o emoji.
-- `meta`: pode ser `1500`, `1.500`, `1500,00` ou `R$ 1.500,00`.
-- A ordem das linhas é a ordem no site. A opção **"Para a casa toda" (valor livre)** é automática (id `casa`) — não precisa estar na aba.
+- `id`: código curto, **sem espaço e sem acento** (liga a contribuição ao item). Não mude o id depois que houver contribuições.
+- `categoria` (opcional): vira um botão de filtro (Cozinha, Sala, Decoração…).
+- `foto` (opcional): caminho de uma imagem enviada para `img/itens/` (ou um link público). Se vazio, usa o emoji.
+- `meta`: `1500`, `1.500`, `1500,00` ou `R$ 1.500,00`. Como tem vírgula, coloque entre aspas no CSV: `"1.500,00"`.
+- A opção **"Para a casa toda" (valor livre)** é automática (id `casa`).
+- Se preferir editar os itens numa planilha, publique uma aba com essas colunas como CSV e cole o link em `planilhaItensCSV`.
 
-### Aba `Contribuicoes`
-
-| data | nome | item_id | valor | confirmado |
-|---|---|---|---|---|
-| 05/12/2026 | Maria | cooktop | 50 | sim |
-| 05/12/2026 | Anônimo | copos | 100 | sim |
-| 06/12/2026 | João | casa | 30 | sim |
-
-- Uma linha por Pix confirmado no extrato. **Adicione sempre no final** (o mural mostra as últimas linhas primeiro).
-- `nome`: exatamente como a pessoa pediu na mensagem do WhatsApp (o ranking soma por nome; "Anônimo" nunca entra no Top 10, mas aparece no mural e nas barras).
-- `item_id`: o `id` da aba Itens, ou `casa` para valor livre. (Dica: em *Dados → Validação de dados* crie uma lista suspensa com os ids para não errar.)
-- `confirmado`: `sim` (ou vazio) = conta; `não` = ignorado (útil para anotar algo pendente).
-- **Nunca coloque telefone, CPF ou e-mail dos convidados na planilha** — ela fica pública.
-
-**Sem planilha (alternativa ainda mais simples):** enquanto os links da planilha estiverem vazios no `config.js`, o site lê `dados/itens.csv` e `dados/contribuicoes.csv` direto do repositório. Dá para registrar contribuições editando `dados/contribuicoes.csv` no GitHub (✏️ → adicionar uma linha → Commit). Aparece no site em 1–2 minutos. A planilha é mais confortável no celular; escolha o que preferir.
-
-Para começar rápido: na planilha nova, *Arquivo → Importar → Fazer upload* e envie `dados/itens.csv` (escolha "Substituir a planilha atual" ou "Inserir nova página"); depois importe `dados/contribuicoes.csv` como nova página. Renomeie as abas para `Itens` e `Contribuicoes` (a aba de contribuições começa só com o cabeçalho).
-
-### Ligando a planilha ao site
-1. Na planilha: **Arquivo → Compartilhar → Publicar na Web**.
-2. Em "Link", escolha a aba **Itens** e o formato **Valores separados por vírgula (.csv)** → **Publicar** → copie o link.
-3. Repita para a aba **Contribuicoes** (são dois links diferentes; muda o `gid=`).
-4. Cole cada link no `js/config.js` (`planilhaItensCSV` e `planilhaContribuicoesCSV`) e salve.
-5. Deixe marcado "Republicar automaticamente quando houver alterações".
+### Sem formulário (modo simples, como antes)
+Com `formularioLinkPreenchido` e `planilhaContribuicoesCSV` vazios, o site lê `dados/contribuicoes.csv` do repositório (colunas `data,nome,item_id,valor,status`) e o "Já fiz o Pix" só abre o WhatsApp.
 
 ### ⏱️ Atraso na atualização
-O Google atualiza a versão publicada da planilha **a cada ~5 minutos** (às vezes um pouco mais). Então, depois de adicionar uma linha, espere alguns minutos e recarregue o site. O site também recarrega os dados sozinho a cada 5 minutos se ficar aberto. Isso está avisado no próprio site.
+O Google atualiza a versão publicada da planilha **a cada ~5 minutos**. Depois de escrever `ok`/`não`, espere alguns minutos e recarregue. O site também recarrega sozinho a cada 5 minutos.
 
 ## Testar no computador (opcional)
 
@@ -114,7 +126,8 @@ Abra http://localhost:8080. (Abrir o `index.html` com duplo clique **não** func
 - O repositório precisa ser **público** para o GitHub Pages gratuito. Não há nenhuma senha, token ou chave secreta no código.
 - O que fica público é só o que já estaria no QR Code Pix: a **chave Pix (e-mail)**, o nome do recebedor (DIEGFIGUEIRO), a cidade (São Paulo) e o CEP que o banco embute no código. Qualquer pessoa que escaneia o QR já vê isso.
 - O número de WhatsApp de vocês aparece no link "Já fiz o Pix" (é necessário para o wa.me funcionar).
-- **Nenhum dado dos convidados** passa pelo site: o WhatsApp é aberto direto no celular da pessoa e nada é gravado. Os nomes do ranking são os que os próprios convidados escolheram mostrar (com aviso explícito e opção "Anônimo").
+- O site só registra **item, valor e o nome que o próprio convidado escolheu mostrar** (com aviso explícito e opção "Anônimo"). Nada de telefone, e-mail ou CPF: o WhatsApp é aberto direto no celular da pessoa.
+- Como o formulário é aberto, alguém com o link poderia registrar uma contribuição falsa. Ela só aparece como "aguardando confirmação" até vocês marcarem `não`.
 - O link CSV publicado da planilha é público por natureza (qualquer pessoa com o link pode ler). Por isso: só nome, item e valor.
 - O site tem `noindex` para não aparecer no Google.
 - Os nomes vindos da planilha são exibidos como texto puro (não executam HTML/JS).

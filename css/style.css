@@ -62,12 +62,21 @@ main { max-width: 1080px; margin: -1.75rem auto 0; padding: 0 1rem 2rem; }
   height: 12px; background: var(--sage-light); border-radius: 999px; overflow: hidden; margin: .6rem 0 .5rem;
 }
 .progress.big { height: 18px; }
-.progress span {
-  display: block; height: 100%; width: 0;
-  background: linear-gradient(90deg, var(--sage), #5f8a68);
-  border-radius: inherit; transition: width .8s ease;
+.progress { display: flex; }
+.progress span { display: block; height: 100%; width: 0; transition: width .8s ease; }
+.progress .conf { background: linear-gradient(90deg, var(--sage), #5f8a68); }
+.progress .pend {
+  background: repeating-linear-gradient(135deg, #b9cbbc 0 6px, #d3e0d5 6px 12px);
 }
-.completo .progress span { background: linear-gradient(90deg, #e2a33b, #d48a1e); }
+.completo .progress .conf { background: linear-gradient(90deg, #e2a33b, #d48a1e); }
+.pend-txt { color: #5f7a64; }
+.pend-txt b { color: #4b6a51; }
+.legenda { display: flex; gap: 1rem; font-size: .8rem; color: var(--muted); margin-top: .35rem; }
+.legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: .25rem; }
+.cor-conf { background: #5f8a68; }
+.cor-pend { background: repeating-linear-gradient(135deg, #b9cbbc 0 3px, #d3e0d5 3px 6px); }
+.mural li.pendente .quanto { color: var(--muted); font-weight: 600; }
+.tag { display: inline-block; margin-top: .15rem; font-size: .75rem; background: #eef3ee; color: #4b6a51; border-radius: 999px; padding: .1rem .5rem; }
 .stats { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .9rem; color: var(--muted); }
 .stats b { color: var(--ink); }
 .pct { font-weight: 700; color: var(--accent-dark); }
@@ -136,7 +145,7 @@ main { max-width: 1080px; margin: -1.75rem auto 0; padding: 0 1rem 2rem; }
 .ranking li:nth-child(3) .pos { background: #eac29c; }
 .quem { flex: 1; min-width: 0; }
 .quem b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quem small { color: var(--muted); }
+.quem small { color: var(--muted); display: block; }
 .quanto { font-weight: 700; color: var(--accent-dark); white-space: nowrap; }
 .vazio { color: var(--muted); font-style: italic; }
 
@@ -227,3 +236,4 @@ main { max-width: 1080px; margin: -1.75rem auto 0; padding: 0 1rem 2rem; }
 body.travado { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .item-foto + .item-top .item-emoji { flex: 0 0 44px; height: 44px; font-size: 1.4rem; border-radius: 12px; }
+.selo.selo-quase { background: #eef3ee; color: #4b6a51; font-weight: 600; }

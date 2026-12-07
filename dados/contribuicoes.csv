@@ -1,2 +1,2 @@
-data,nome,item_id,valor,confirmado
+data,nome,item_id,valor,status
 07/12/2026,Fulano,plantas,1,sim
