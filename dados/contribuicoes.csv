@@ -1,0 +1,7 @@
+data,nome,item_id,valor,confirmado
+01/12/2026,Exemplo Maria,fogao,"R$ 50,00",sim
+01/12/2026,Anônimo,copos,"R$ 100,00",sim
+02/12/2026,Exemplo João,fogao,"R$ 200,00",sim
+02/12/2026,Exemplo Maria,casa,"R$ 30,00",sim
+03/12/2026,Exemplo Tia Rosa,copos,"R$ 50,00",sim
+03/12/2026,Exemplo Pendente,panelas,"R$ 80,00",não
