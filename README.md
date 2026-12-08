@@ -143,3 +143,6 @@ Veja a seção "Desativar e apagar tudo" no [DEPLOY.md](DEPLOY.md#7-desativar-e-
 - **Só aparecem no site as cartinhas de contribuições com status `ok`** — assim vocês leem antes. Para esconder uma cartinha sem mexer na contribuição, apague o texto da célula `mensagem`.
 - O início mostra as últimas 8 (arraste para o lado) e o botão **Ver todas as cartinhas**.
 - Precisa de uma 4ª pergunta no formulário, chamada `mensagem` (tipo Parágrafo), e o link pré-preenchido com `MENSAGEM`. Sem ela, o campo da cartinha simplesmente não aparece.
+
+## 🔄 Mudei algo e o celular ainda mostra a versão antiga
+O navegador guarda os arquivos (cache). Ao mudar `js/app.js`, `js/config.js` ou `css/style.css`, troque o número `?v=...` nas linhas deles no `index.html` (qualquer número novo serve) — isso força todo mundo a baixar a versão nova.
