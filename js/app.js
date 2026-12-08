@@ -223,8 +223,8 @@
 
   function renderTudo() { renderTotal(); renderOpcoes(); renderChips(); renderItens(); renderCartinhas(); renderMural(); }
 
-  // Um emoji a cada 5% (0–4%, 5–9%, … 95–99%, 100%+), cada vez mais feliz.
-  var EMOJIS_ACONCHEGO = ["😬", "🥺", "😅", "🙂", "😊", "😀", "😃", "😄", "😁", "🤗",
+  // Um emoji a cada 5% (0–4%, 5–9%, … 95–99%, 100%+): obra no começo, depois cada vez mais feliz.
+  var EMOJIS_ACONCHEGO = ["🚧", "🏗️", "🔨", "🙂", "😊", "😀", "😃", "😄", "😁", "🤗",
     "😍", "🥰", "💕", "💖", "💗", "💞", "😻", "🥹", "🤩", "🤩✨", "🥳🎉"];
   function renderTotal() {
     var meta = 0, arrec = 0, pend = 0;
@@ -244,7 +244,7 @@
     var frases = pct >= 100 ? ["Casa aconchegante com sucesso! Agora é só carinho extra. 🥳"]
       : ["Por enquanto o eco é o nosso principal móvel, mas a felicidade já ocupa a casa toda! ✨",
          "A casa nova já tem amor de sobra — agora só falta o resto! ❤️😂"];
-    var fr = $("#total-frase"); if (fr && !fr.textContent) fr.textContent = frases[Math.floor(Math.random() * frases.length)];
+    var fr = $("#total-frase"); if (fr && (!fr.dataset.ok || pct >= 100)) fr.dataset.ok = 1, fr.textContent = frases[Math.floor(Math.random() * frases.length)];
     if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%!"));
     if (pend > 0) s.append(el("span", "pend-txt", "⏳ + " + arred(pctP) + "% a caminho (aguardando confirmação)"));
     var np = Object.keys(pessoas).length;

@@ -335,4 +335,5 @@ main:has(#lista:not([hidden])) { margin-top: 0; }
 @keyframes pula { 0% { transform: scale(.4) rotate(-15deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .total-emoji.pula { animation: none; } }
 
-.total-frase { margin: -.2rem 0 .7rem; color: var(--muted, #7a6a62); font-style: italic; }
+.total-frase-h { margin-bottom: .35rem; }
+.total .total-titulo { margin: 0 0 .7rem; font-weight: 600; color: var(--muted); }
