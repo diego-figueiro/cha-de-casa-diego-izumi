@@ -354,11 +354,12 @@ main:has(#lista:not([hidden])) { margin-top: 0; }
 @media (min-width: 760px) {
   .hero.com-foto { text-align: left; padding: 3.5rem 1.25rem 4rem; }
   .hero.com-foto .hero-foto {
-    position: absolute; top: 0; right: 0; bottom: 0; width: 60%;
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(60%, 860px);
     -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.55) 22%, #000 48%);
             mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.55) 22%, #000 48%);
   }
-  .hero.com-foto .hero-inner { max-width: 1080px; padding-right: 58%; }
+  .hero.com-foto .hero-inner { max-width: 1080px; }
+  .hero.com-foto .hero-inner > * { max-width: min(440px, 38vw); }
   .hero.com-foto .hero-msg { margin-left: 0; }
 }
 main { position: relative; z-index: 1; }
