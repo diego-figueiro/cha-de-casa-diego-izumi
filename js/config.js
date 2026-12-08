@@ -39,6 +39,7 @@ window.CONFIG = {
 
   // ---------- Opções ----------
   valoresAtalho: [20, 50, 100],
+  valoresAtalhoLivres: [20, 50, 100, 200], // botões em "Para a casa toda" e "Escolha você o presente"
   // Opção de contribuição livre (não tem meta, soma no total geral)
   itemLivre: {
     id: "casa",

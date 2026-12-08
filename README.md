@@ -53,7 +53,8 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `formularioLinkPreenchido` | link pré-preenchido do formulário | Liga o registro automático do "Confirmar contribuição" |
 | `planilhaContribuicoesCSV` | link `.../pub?...&output=csv` da aba de respostas | Vazio = usa `dados/contribuicoes.csv` |
 | `planilhaItensCSV` | opcional | Vazio = usa `dados/itens.csv` |
-| `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido |
+| `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido nos itens da lista |
+| `valoresAtalhoLivres` | `[20, 50, 100, 200]` | Botões em "Para a casa toda" e "Escolha você o presente" |
 | `fotosCapa` | lista de `img/capa/...jpg` | Uma foto sorteada por visita no topo. Formato 2:1 (ex.: 1400×700) com os rostos no meio |
 | `frases` / `frasesCompleto` | listas de textos | Frase sorteada acima da barra (antes e depois de 100%) |
 | `metaGeral` | `20000` | Valor que enche a barra do início (100% aconchegante). Não aparece no site: só a porcentagem. Passando de 100%, a barra fica cheia e o site agradece o carinho extra |

@@ -449,7 +449,9 @@
     $("#sheet-title").textContent = it.nome;
     $("#valor").value = ""; $("#valor-erro").hidden = true; $("#nome-erro").hidden = true;
     var at = $("#atalhos"); at.textContent = "";
-    (C.valoresAtalho || [20, 50, 100]).forEach(function (v) {
+    var vals = (it.livre || it.personalizado) && C.valoresAtalhoLivres ? C.valoresAtalhoLivres : (C.valoresAtalho || [20, 50, 100]);
+    at.style.setProperty("--n", vals.length);
+    vals.forEach(function (v) {
       var b = el("button", null, brlCurto(v)); b.type = "button";
       b.addEventListener("click", function () { escolherValor(v, b); });
       at.append(b);

@@ -180,7 +180,7 @@ main { max-width: 1080px; margin: -1.75rem auto 0; padding: 0 1rem 2rem; }
 .sheet h3 { font-size: 1.3rem; margin: 0; }
 .passo-n { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--sage); font-weight: 700; margin: 0 0 .75rem; }
 
-.atalhos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1rem; }
+.atalhos { display: grid; grid-template-columns: repeat(var(--n, 3), 1fr); gap: .6rem; margin-bottom: 1rem; }
 .atalhos button {
   border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: .85rem .3rem;
   font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; min-height: 52px;
