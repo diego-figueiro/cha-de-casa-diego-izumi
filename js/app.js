@@ -223,6 +223,9 @@
 
   function renderTudo() { renderTotal(); renderOpcoes(); renderChips(); renderItens(); renderCartinhas(); renderMural(); }
 
+  // Um emoji a cada 5% (0–4%, 5–9%, … 95–99%, 100%+), cada vez mais feliz.
+  var EMOJIS_ACONCHEGO = ["😬", "🥺", "😅", "🙂", "😊", "😀", "😃", "😄", "😁", "🤗",
+    "😍", "🥰", "💕", "💖", "💗", "💞", "😻", "🥹", "🤩", "🤩✨", "🥳🎉"];
   function renderTotal() {
     var meta = 0, arrec = 0, pend = 0;
     itens.forEach(function (i) { meta += i.meta; arrec += i.arrecadado; pend += i.pendente; });
@@ -234,7 +237,8 @@
     function arred(x) { return x <= 0 ? 0 : Math.max(1, Math.floor(x)); }
     barra($("#total-bar"), pct, pctP);
     var s = $("#total-stats"); s.textContent = "";
-    var nivel = pct >= 100 ? ["festa", "🥳🎉"] : pct > 50 ? ["coracao", "💖"] : pct >= 15 ? ["feliz", "😄"] : ["ixi", "😬"];
+    var cor = pct >= 100 ? "festa" : pct > 50 ? "coracao" : pct >= 15 ? "feliz" : "ixi";
+    var nivel = [cor, EMOJIS_ACONCHEGO[Math.min(20, Math.floor(Math.min(pct, 100) / 5))]];
     var tp = $("#total-pct"); tp.textContent = arred(pct) + "%"; tp.className = "total-pct nivel-" + nivel[0];
     var te = $("#total-emoji"); te.textContent = nivel[1]; te.classList.remove("pula"); void te.offsetWidth; te.classList.add("pula");
     if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%! Tudo o que chegar agora é carinho extra."));
