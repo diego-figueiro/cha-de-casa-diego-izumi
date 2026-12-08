@@ -57,4 +57,30 @@ window.CONFIG = {
   metaGeral: 30000,
   cartinhasNoInicio: 8,   // quantas cartinhas aparecem no carrossel do início
   tamanhoMural: 30,       // Quantas contribuições recentes aparecem no mural
+
+  // Fotos da capa: uma é sorteada a cada visita. Formato 2:1 (ex.: 1400x700), rostos no meio.
+  fotosCapa: [
+    "img/capa/capa-01.jpg", "img/capa/capa-02.jpg", "img/capa/capa-03.jpg", "img/capa/capa-04.jpg",
+    "img/capa/capa-05.jpg", "img/capa/capa-06.jpg", "img/capa/capa-07.jpg", "img/capa/capa-08.jpg",
+    "img/capa/capa-09.jpg", "img/capa/capa-10.jpg", "img/capa/capa-11.jpg",
+  ],
+
+  // Frases do topo da barra "aconchegante": uma é sorteada a cada visita.
+  frases: [
+    "Por enquanto o eco é o nosso principal móvel, mas a felicidade já ocupa a casa toda! ✨",
+    "A casa nova já tem amor de sobra — agora só falta o resto! ❤️😂",
+    "Já temos o amor e a chave. O sofá ainda está em negociação. 🛋️",
+    "Nossa decoração atual: caixas de papelão cheias de potencial. 📦",
+    "Panela a gente tem uma. Fome, muita. 🍳",
+    "Mobília minimalista não foi escolha, foi circunstância. 😅",
+    "O Wi-Fi já chegou. Agora só falta o resto da casa. 📶",
+    "O eco da sala manda lembranças e pede uma cortina. 🪟",
+    "Casa montada é igual quebra-cabeça: cada peça conta! 🧩",
+    "Por enquanto a gente senta no chão, mas com muito estilo. 😎",
+  ],
+  // Frases quando passar de 100%.
+  frasesCompleto: [
+    "Casa aconchegante com sucesso! Agora é só carinho extra. 🥳",
+    "Missão cumprida: a casa já virou lar! 🏡💖",
+  ],
 };

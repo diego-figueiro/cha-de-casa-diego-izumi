@@ -34,6 +34,7 @@ Não existe validação automática do Pix: o que o convidado registra aparece c
 | `css/style.css` | Cores e visual (paleta terracota + verde-sálvia) |
 | `js/config.js` | ⭐ **O único arquivo que vocês precisam editar**: nomes, data, WhatsApp, Pix, links da planilha |
 | `js/app.js` | Lógica do site (lê a planilha, monta barras, cartinhas, mural e fluxo de contribuição) |
+| `img/capa/` | Fotos do casal para a capa (recortadas em 2:1, sem dados de localização) |
 | `img/pix-qrcode.png` | QR Code Pix (gerado a partir do código "copia e cola" do banco) |
 | `dados/itens.csv` | Lista de itens (303 itens do checklist, com emoji, categoria, grupo e meta). Também é o modelo da aba **Itens** da planilha |
 | `dados/contribuicoes.csv` | Contribuições do modo simples, sem formulário (começa vazio) |
@@ -53,6 +54,8 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `planilhaContribuicoesCSV` | link `.../pub?...&output=csv` da aba de respostas | Vazio = usa `dados/contribuicoes.csv` |
 | `planilhaItensCSV` | opcional | Vazio = usa `dados/itens.csv` |
 | `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido |
+| `fotosCapa` | lista de `img/capa/...jpg` | Uma foto sorteada por visita no topo. Formato 2:1 (ex.: 1400×700) com os rostos no meio |
+| `frases` / `frasesCompleto` | listas de textos | Frase sorteada acima da barra (antes e depois de 100%) |
 | `metaGeral` | `30000` | Valor que enche a barra do início (100% aconchegante). Não aparece no site: só a porcentagem. Passando de 100%, a barra fica cheia e o site agradece o carinho extra |
 
 Mensagem que o convidado envia no WhatsApp:

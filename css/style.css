@@ -337,3 +337,28 @@ main:has(#lista:not([hidden])) { margin-top: 0; }
 
 .total-frase-h { margin-bottom: .35rem; }
 .total .total-titulo { margin: 0 0 .7rem; font-weight: 600; color: var(--muted); }
+
+/* ---------- Foto da capa (sorteada) com degradê no laranja ---------- */
+.hero { position: relative; overflow: hidden; }
+.hero-foto { display: none; }
+.hero.com-foto .hero-foto { display: block; background-size: cover; background-position: center; }
+.hero-inner { position: relative; }
+@media (max-width: 759px) {
+  .hero.com-foto { padding-top: 0; }
+  .hero.com-foto .hero-foto {
+    margin: 0 -1.25rem .4rem; aspect-ratio: 2 / 1;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+            mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+}
+@media (min-width: 760px) {
+  .hero.com-foto { text-align: left; padding: 3.5rem 1.25rem 4rem; }
+  .hero.com-foto .hero-foto {
+    position: absolute; top: 0; right: 0; bottom: 0; width: 60%;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.55) 22%, #000 48%);
+            mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,.55) 22%, #000 48%);
+  }
+  .hero.com-foto .hero-inner { max-width: 1080px; padding-right: 58%; }
+  .hero.com-foto .hero-msg { margin-left: 0; }
+}
+main { position: relative; z-index: 1; }

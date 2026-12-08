@@ -226,6 +226,17 @@
   // Um emoji a cada 5% (0–4%, 5–9%, … 95–99%, 100%+): obra no começo, depois cada vez mais feliz.
   var EMOJIS_ACONCHEGO = ["🚧", "🏗️", "🔨", "🙂", "😊", "😀", "😃", "😄", "😁", "🤗",
     "😍", "🥰", "💕", "💖", "💗", "💞", "😻", "🥹", "🤩", "🤩✨", "🥳🎉"];
+  function sortear(lista) { return lista[Math.floor(Math.random() * lista.length)]; }
+
+  // Foto da capa sorteada a cada visita.
+  (function () {
+    var fotos = C.fotosCapa || [], box = $("#hero-foto");
+    if (!fotos.length || !box) return;
+    var src = sortear(fotos), img = new Image();
+    img.onload = function () { box.style.backgroundImage = "url('" + src + "')"; $(".hero").classList.add("com-foto"); };
+    img.src = src;
+  })();
+
   function renderTotal() {
     var meta = 0, arrec = 0, pend = 0;
     itens.forEach(function (i) { meta += i.meta; arrec += i.arrecadado; pend += i.pendente; });
@@ -241,10 +252,9 @@
     var nivel = [cor, EMOJIS_ACONCHEGO[Math.min(20, Math.floor(Math.min(pct, 100) / 5))]];
     var tp = $("#total-pct"); tp.textContent = arred(pct) + "%"; tp.className = "total-pct nivel-" + nivel[0];
     var te = $("#total-emoji"); te.textContent = nivel[1]; te.classList.remove("pula"); void te.offsetWidth; te.classList.add("pula");
-    var frases = pct >= 100 ? ["Casa aconchegante com sucesso! Agora é só carinho extra. 🥳"]
-      : ["Por enquanto o eco é o nosso principal móvel, mas a felicidade já ocupa a casa toda! ✨",
-         "A casa nova já tem amor de sobra — agora só falta o resto! ❤️😂"];
-    var fr = $("#total-frase"); if (fr && (!fr.dataset.ok || pct >= 100)) fr.dataset.ok = 1, fr.textContent = frases[Math.floor(Math.random() * frases.length)];
+    var frases = (pct >= 100 ? C.frasesCompleto : C.frases) || [];
+    var fr = $("#total-frase"), modo = pct >= 100 ? "100" : "andamento";
+    if (fr && frases.length && fr.dataset.modo !== modo) { fr.dataset.modo = modo; fr.textContent = sortear(frases); }
     if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%!"));
     if (pend > 0) s.append(el("span", "pend-txt", "⏳ + " + arred(pctP) + "% a caminho (aguardando confirmação)"));
     var np = Object.keys(pessoas).length;
