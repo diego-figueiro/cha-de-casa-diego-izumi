@@ -54,7 +54,7 @@ window.CONFIG = {
     descricao: "Quer dar algo que não está na lista? Conte o que é e contribua com o valor que quiser.",
   },
   // Meta da barra geral "Nossa casa até agora". 0 = soma das metas dos itens.
-  metaGeral: 30000,
+  metaGeral: 20000,
   cartinhasNoInicio: 8,   // quantas cartinhas aparecem no carrossel do início
   tamanhoMural: 30,       // Quantas contribuições recentes aparecem no mural
 

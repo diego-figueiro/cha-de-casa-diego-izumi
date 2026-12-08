@@ -56,7 +56,7 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido |
 | `fotosCapa` | lista de `img/capa/...jpg` | Uma foto sorteada por visita no topo. Formato 2:1 (ex.: 1400×700) com os rostos no meio |
 | `frases` / `frasesCompleto` | listas de textos | Frase sorteada acima da barra (antes e depois de 100%) |
-| `metaGeral` | `30000` | Valor que enche a barra do início (100% aconchegante). Não aparece no site: só a porcentagem. Passando de 100%, a barra fica cheia e o site agradece o carinho extra |
+| `metaGeral` | `20000` | Valor que enche a barra do início (100% aconchegante). Não aparece no site: só a porcentagem. Passando de 100%, a barra fica cheia e o site agradece o carinho extra |
 
 Mensagem que o convidado envia no WhatsApp:
 > Oi Diego e Izumi! Acabei de contribuir com R$ 50,00 para o item Fogão. Meu nome: Maria. 💌 (cartinha, se a pessoa escreveu)
