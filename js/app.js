@@ -211,7 +211,7 @@
     var c = Math.max(0, Math.min(100, pctConf));
     var p = Math.max(0, Math.min(100 - c, pctPend || 0));
     container.setAttribute("aria-valuenow", Math.round(c));
-    container.setAttribute("aria-valuetext", Math.floor(c) + "% confirmado" + (p ? ", mais " + Math.floor(p) + "% aguardando confirmação" : ""));
+    container.setAttribute("aria-valuetext", Math.floor(c) + "%" + (p ? ", mais " + Math.floor(p) + "% aguardando confirmação" : ""));
     requestAnimationFrame(function () {
       container.querySelector(".conf").style.width = c + "%";
       container.querySelector(".pend").style.width = p + "%";
@@ -229,12 +229,14 @@
     if (Number(C.metaGeral) > 0) meta = Number(C.metaGeral); // meta geral definida no config.js
     var pessoas = {};
     contribs.forEach(function (c) { pessoas[ehAnonimo(c.nome) ? "a" + Math.random() : norm(c.nome)] = 1; });
+    // Mostra só porcentagem ("aconchegante"), nunca valores: a meta fica em segredo.
     var pct = meta ? (arrec / meta) * 100 : 0, pctP = meta ? (pend / meta) * 100 : 0;
+    function arred(x) { return x <= 0 ? 0 : Math.max(1, Math.floor(x)); }
     barra($("#total-bar"), pct, pctP);
     var s = $("#total-stats"); s.textContent = "";
-    s.append(el("span", "pct", Math.floor(pct) + "% confirmado"));
-    var b = el("span"); b.append(el("b", null, brl(arrec)), " de " + brl(meta)); s.append(b);
-    if (pend > 0) s.append(textoPendente(pend));
+    var g = el("span", "pct"); g.append(el("b", null, arred(pct) + "%"), " aconchegante 🏡"); s.append(g);
+    if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%! Tudo o que chegar agora é carinho extra."));
+    if (pend > 0) s.append(el("span", "pend-txt", "⏳ + " + arred(pctP) + "% a caminho (aguardando confirmação)"));
     var np = Object.keys(pessoas).length;
     s.append(el("span", null, np ? "💛 " + plural(np, "pessoa contribuiu", "pessoas contribuíram") : "💛 Seja a primeira pessoa a contribuir!"));
     $("#legenda").hidden = !(pend > 0);
