@@ -322,3 +322,15 @@ main:has(#lista:not([hidden])) { margin-top: 0; }
 .linha-ok { font-size: .8rem; font-weight: 700; color: #8a5a12; background: #fdf0d8; padding: .35rem .6rem; border-radius: 999px; white-space: nowrap; }
 .linha.completo .progress .conf { background: linear-gradient(90deg, #e2a33b, #d48a1e); }
 #lista .vazio { grid-column: 1 / -1; }
+
+/* Título "x% aconchegante" com cor e emoji por faixa */
+.total-titulo { line-height: 1.35; }
+.total-pct { font-size: 1.35em; font-weight: 800; padding: 0 .1em; transition: color .4s; }
+.nivel-ixi { color: #c0843a; }
+.nivel-feliz { color: #c8664a; }
+.nivel-coracao { color: #d2486e; }
+.nivel-festa { background: linear-gradient(90deg, #d2486e, #c8664a, #e0a43a, #6f9a6a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.total-emoji { display: inline-block; font-size: 1.25em; }
+.total-emoji.pula { animation: pula .7s ease-out; }
+@keyframes pula { 0% { transform: scale(.4) rotate(-15deg); } 60% { transform: scale(1.25) rotate(8deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .total-emoji.pula { animation: none; } }

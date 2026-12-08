@@ -234,7 +234,9 @@
     function arred(x) { return x <= 0 ? 0 : Math.max(1, Math.floor(x)); }
     barra($("#total-bar"), pct, pctP);
     var s = $("#total-stats"); s.textContent = "";
-    var g = el("span", "pct"); g.append(el("b", null, arred(pct) + "%"), " aconchegante 🏡"); s.append(g);
+    var nivel = pct >= 100 ? ["festa", "🥳🎉"] : pct > 50 ? ["coracao", "💖"] : pct >= 15 ? ["feliz", "😄"] : ["ixi", "😬"];
+    var tp = $("#total-pct"); tp.textContent = arred(pct) + "%"; tp.className = "total-pct nivel-" + nivel[0];
+    var te = $("#total-emoji"); te.textContent = nivel[1]; te.classList.remove("pula"); void te.offsetWidth; te.classList.add("pula");
     if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%! Tudo o que chegar agora é carinho extra."));
     if (pend > 0) s.append(el("span", "pend-txt", "⏳ + " + arred(pctP) + "% a caminho (aguardando confirmação)"));
     var np = Object.keys(pessoas).length;
