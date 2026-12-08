@@ -99,7 +99,7 @@ Os itens ficam em `dados/itens.csv` no repositório (edite pelo GitHub: ✏️ �
 | fogao | Fogão | Cozinha | Eletros | 🔥 | | | 1500,00 |
 
 - `id`: código curto, **sem espaço e sem acento** (liga a contribuição ao item). Não mude o id depois que houver contribuições.
-- `categoria` (opcional): vira um botão de filtro (Cozinha, Sala, Decoração…).
+- `categoria` (opcional): vira um botão de filtro (Experiências, Engraçados, Cozinha, Sala…), na ordem em que aparece no arquivo.
 - `grupo` (opcional): subtítulo dentro da categoria (ex.: Utensílios básicos, Eletros).
 - `foto` e `descricao`: não são usadas na lista compacta (deixe vazias).
 - `meta`: `1500`, `1.500`, `1500,00` ou `R$ 1.500,00`. Como tem vírgula, coloque entre aspas no CSV: `"1.500,00"`.

@@ -246,8 +246,8 @@
     var box = $("#chips"); box.textContent = "";
     if (cats.length < 2) return;
     if (filtro && cats.indexOf(filtro) < 0) filtro = "";
-    ["", "__abertos"].concat(cats).forEach(function (c) {
-      var b = el("button", "chip" + (c === filtro ? " ativo" : ""), c === "" ? "Todos" : c === "__abertos" ? "Ainda faltam" : c);
+    [""].concat(cats).forEach(function (c) {
+      var b = el("button", "chip" + (c === filtro ? " ativo" : ""), c === "" ? "Todos" : c);
       b.type = "button"; b.setAttribute("aria-pressed", c === filtro);
       b.addEventListener("click", function () { filtro = c; renderChips(); renderItens(); });
       box.append(b);
@@ -284,13 +284,12 @@
       if (it.livre) return false; // opções livres ficam no início
       if (q && norm(it.nome + " " + it.categoria + " " + it.grupo).indexOf(q) < 0) return false;
       if (!filtro) return true;
-      if (filtro === "__abertos") return falta(it) > 0;
       return it.categoria === filtro;
     });
     if (!visiveis.length) { lista.append(el("p", "vazio", "Nenhum item encontrado. Que tal usar “Escolha você o presente”? 🎁")); return; }
     var ultimo = null;
     visiveis.forEach(function (it) {
-      var titulo = (filtro && filtro !== "__abertos" ? "" : it.categoria) + (it.grupo ? ((filtro && filtro !== "__abertos") ? "" : " · ") + it.grupo : "");
+      var titulo = (filtro ? "" : it.categoria) + (it.grupo ? (filtro ? "" : " · ") + it.grupo : "");
       if (titulo && titulo !== ultimo) { lista.append(el("h3", "grupo-h", titulo)); ultimo = titulo; }
       lista.append(linhaItem(it));
     });
