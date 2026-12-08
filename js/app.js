@@ -241,7 +241,11 @@
     var nivel = [cor, EMOJIS_ACONCHEGO[Math.min(20, Math.floor(Math.min(pct, 100) / 5))]];
     var tp = $("#total-pct"); tp.textContent = arred(pct) + "%"; tp.className = "total-pct nivel-" + nivel[0];
     var te = $("#total-emoji"); te.textContent = nivel[1]; te.classList.remove("pula"); void te.offsetWidth; te.classList.add("pula");
-    if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%! Tudo o que chegar agora é carinho extra."));
+    var frases = pct >= 100 ? ["Casa aconchegante com sucesso! Agora é só carinho extra. 🥳"]
+      : ["Por enquanto o eco é o nosso principal móvel, mas a felicidade já ocupa a casa toda! ✨",
+         "A casa nova já tem amor de sobra — agora só falta o resto! ❤️😂"];
+    var fr = $("#total-frase"); if (fr && !fr.textContent) fr.textContent = frases[Math.floor(Math.random() * frases.length)];
+    if (pct >= 100) s.append(el("span", null, "✨ Passamos dos 100%!"));
     if (pend > 0) s.append(el("span", "pend-txt", "⏳ + " + arred(pctP) + "% a caminho (aguardando confirmação)"));
     var np = Object.keys(pessoas).length;
     s.append(el("span", null, np ? "💛 " + plural(np, "pessoa contribuiu", "pessoas contribuíram") : "💛 Seja a primeira pessoa a contribuir!"));
