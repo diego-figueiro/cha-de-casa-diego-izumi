@@ -363,3 +363,16 @@ main:has(#lista:not([hidden])) { margin-top: 0; }
   .hero.com-foto .hero-msg { margin-left: 0; }
 }
 main { position: relative; z-index: 1; }
+
+/* Botão grande de confirmar */
+.acao-fixa .btn-confirmar { font-size: 1.3rem; min-height: 64px; letter-spacing: .01em; }
+.confirma-dica { margin: .45rem 0 0; text-align: center; font-size: .8rem; color: var(--muted); }
+
+/* Computador: a janela cresce com o conteúdo e a página rola (fundo branco sempre acompanha) */
+@media (min-width: 620px) {
+  .modal { overflow-y: auto; align-items: flex-start; padding: 2rem 1rem; }
+  .sheet { max-height: none; overflow: visible; margin: auto; }
+  .acao-fixa { bottom: 0; }
+  .modal-backdrop { position: fixed; }
+  .qr img { max-width: 220px; }
+}

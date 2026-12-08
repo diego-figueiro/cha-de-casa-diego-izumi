@@ -92,7 +92,7 @@ Alternativa (**Publicar na Web**, atualiza a cada ~5 min):
 
 1. Abra o site no celular (de preferência pelo link mandado no WhatsApp).
 2. Escolha um item → R$ 1 → nome "Teste" → **Copiar código Pix** → cole no app do banco e confira o recebedor (DIEGFIGUEIRO) → pague (opcional).
-3. Toque em **Já fiz o Pix**: o WhatsApp abre com a mensagem pronta para o número de vocês.
+3. Toque em **Confirmar contribuição**: o WhatsApp abre com a mensagem pronta para o número de vocês.
 4. Volte ao site: no **seu** celular, a barra do item já mostra o trecho listrado "⏳ aguardando confirmação".
 5. Abra a planilha: em segundos aparece uma linha nova com `item_id`, `nome`, `valor`. ✅ O registro automático funciona.
 6. Escreva `ok` na coluna **status** dessa linha. Em ~5 minutos, abra o site em **outro** aparelho: a parte da barra fica verde e a contribuição aparece como confirmada (com a cartinha, se tiver).

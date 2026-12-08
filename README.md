@@ -15,7 +15,7 @@ Site simples (só HTML, CSS e JavaScript) onde os convidados escolhem um item da
 ```
 Convidado escolhe item → valor → nome (ou Anônimo)
    → vê o Pix (copia e cola + QR Code) com o valor em destaque
-   → paga no app do banco → toca em "Já fiz o Pix"
+   → paga no app do banco → toca em "Confirmar contribuição"
    → o site registra no Formulário Google (status: aguardando)
    → WhatsApp abre com mensagem pronta para vocês → tela de "Obrigado!"
 
@@ -50,7 +50,7 @@ Pelo GitHub (funciona no celular, pelo navegador): abra `js/config.js` → ícon
 | `whatsapp` | `"5511912345678"` | 55 + DDD + número, só dígitos. Vazio = o WhatsApp abre e a pessoa escolhe o contato |
 | `mensagem` | texto de boas-vindas | |
 | `pixCopiaECola` | código do banco | Já preenchido com o código lido do seu QR Code |
-| `formularioLinkPreenchido` | link pré-preenchido do formulário | Liga o registro automático do "Já fiz o Pix" |
+| `formularioLinkPreenchido` | link pré-preenchido do formulário | Liga o registro automático do "Confirmar contribuição" |
 | `planilhaContribuicoesCSV` | link `.../pub?...&output=csv` da aba de respostas | Vazio = usa `dados/contribuicoes.csv` |
 | `planilhaItensCSV` | opcional | Vazio = usa `dados/itens.csv` |
 | `valoresAtalho` | `[20, 50, 100]` | Botões de valor rápido |
@@ -65,7 +65,7 @@ Mensagem que o convidado envia no WhatsApp:
 
 Fluxo completo:
 
-1. O convidado toca em **"Já fiz o Pix"** → o site envia, sem aparecer nada para ele, **item, nome e valor** para um **Formulário Google** e abre o WhatsApp com a mensagem pronta para vocês.
+1. O convidado toca em **"Confirmar contribuição"** → o site envia, sem aparecer nada para ele, **item, nome e valor** para um **Formulário Google** e abre o WhatsApp com a mensagem pronta para vocês.
 2. O formulário grava uma linha na **planilha de respostas**. Vocês acrescentam nela uma coluna **status**.
 3. O site lê essa planilha (publicada como CSV) e mostra **cada item com duas cores na barra**:
    - verde cheio = **confirmado** (status `ok`)
@@ -110,7 +110,7 @@ Os itens ficam em `dados/itens.csv` no repositório (edite pelo GitHub: ✏️ �
 - Se preferir editar os itens numa planilha, publique uma aba com essas colunas como CSV e cole o link em `planilhaItensCSV`.
 
 ### Sem formulário (modo simples, como antes)
-Com `formularioLinkPreenchido` e `planilhaContribuicoesCSV` vazios, o site lê `dados/contribuicoes.csv` do repositório (colunas `data,nome,item_id,valor,status`) e o "Já fiz o Pix" só abre o WhatsApp.
+Com `formularioLinkPreenchido` e `planilhaContribuicoesCSV` vazios, o site lê `dados/contribuicoes.csv` do repositório (colunas `data,nome,item_id,valor,status`) e o "Confirmar contribuição" só abre o WhatsApp.
 
 ### ⏱️ Atraso na atualização
 - Com o **link de compartilhamento** da planilha (Qualquer pessoa com o link → **Leitor**), que é o que está configurado, o site lê a planilha **em tempo real**: basta recarregar a página.
@@ -131,7 +131,7 @@ Abra http://localhost:8080. (Abrir o `index.html` com duplo clique **não** func
 
 - O repositório precisa ser **público** para o GitHub Pages gratuito. Não há nenhuma senha, token ou chave secreta no código.
 - O que fica público é só o que já estaria no QR Code Pix: a **chave Pix (e-mail)**, o nome do recebedor (DIEGFIGUEIRO), a cidade (São Paulo) e o CEP que o banco embute no código. Qualquer pessoa que escaneia o QR já vê isso.
-- O número de WhatsApp de vocês aparece no link "Já fiz o Pix" (é necessário para o wa.me funcionar).
+- O número de WhatsApp de vocês aparece no link "Confirmar contribuição" (é necessário para o wa.me funcionar).
 - O site só registra **item, valor e o nome que o próprio convidado escolheu mostrar** (com aviso explícito e opção "Anônimo"). Nada de telefone, e-mail ou CPF: o WhatsApp é aberto direto no celular da pessoa.
 - Como o formulário é aberto, alguém com o link poderia registrar uma contribuição falsa. Ela só aparece como "aguardando confirmação" até vocês marcarem `não`.
 - O link CSV publicado da planilha é público por natureza (qualquer pessoa com o link pode ler). Por isso: só nome, item e valor.

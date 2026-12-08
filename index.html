@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#c8664a">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=20261208005024">
+  <link rel="stylesheet" href="css/style.css?v=20261208113447">
 </head>
 <body>
   <header class="hero">
@@ -42,7 +42,7 @@
           <li><span>1</span><div><b>Escolha</b> para o que contribuir e o valor.</div></li>
           <li><span>2</span><div>Diga seu <b>nome</b> (ou fique anônimo) e deixe uma <b>cartinha</b> 💌 se quiser.</div></li>
           <li><span>3</span><div><b>Pague o Pix</b> no seu banco, digitando o valor.</div></li>
-          <li><span>4</span><div>Volte e toque em <b>“Já fiz o Pix”</b> para nos avisar no WhatsApp.</div></li>
+          <li><span>4</span><div>Volte e toque em <b>“Confirmar contribuição”</b> — assim seu nome e sua cartinha entram no mural.</div></li>
           <li><span>5</span><div>Aparece como ⏳ <b>aguardando</b> e vira ✅ <b>confirmada</b> quando conferirmos o extrato. 💛</div></li>
         </ol>
       </section>
@@ -156,13 +156,14 @@
         </div>
         <ol class="passos-pix">
           <li>Copie o código Pix e cole no app do seu banco (“Pix → Copia e Cola”).</li>
-          <li>Depois de pagar, <b>volte aqui</b> e toque no botão verde. 👇</li>
+          <li>Depois de pagar, <b>volte aqui</b> e toque em <b>Confirmar contribuição</b>. 👇</li>
         </ol>
         <button class="btn" type="button" id="copiar">📋 Copiar código Pix</button>
         <div class="acao-fixa">
-          <a class="btn btn-zap" id="ja-fiz" href="#" target="_blank" rel="noopener">✅ Já fiz o Pix — avisar no WhatsApp</a>
+          <a class="btn btn-zap btn-confirmar" id="ja-fiz" href="#" target="_blank" rel="noopener">✅ Confirmar contribuição</a>
+          <p class="confirma-dica">Confirme e garanta que seu nome e sua cartinha 💌 apareçam no nosso mural.</p>
         </div>
-        <p class="nota">O botão verde abre o WhatsApp com uma mensagem pronta para nós. É só enviar!</p>
+        <p class="nota">Ao confirmar, o WhatsApp abre com uma mensagem pronta para nós. É só enviar!</p>
         <details class="qr" id="qr">
           <summary>Ver o código Pix ou o QR Code</summary>
           <textarea id="pix-codigo" readonly rows="3" aria-label="Código Pix copia e cola"></textarea>
@@ -185,7 +186,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/config.js?v=20261208005024"></script>
-  <script src="js/app.js?v=20261208005024"></script>
+  <script src="js/config.js?v=20261208113447"></script>
+  <script src="js/app.js?v=20261208113447"></script>
 </body>
 </html>
