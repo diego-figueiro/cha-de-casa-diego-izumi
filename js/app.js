@@ -399,7 +399,10 @@
     card.append(el("p", "cartinha-texto", c.mensagem));
     var ass = el("div", "cartinha-ass");
     ass.append(el("b", null, "— " + (ehAnonimo(c.nome) ? ANON : c.nome)));
-    ass.append(el("small", null, (it ? it.emoji + " " : "") + (c.presente || c.itemNome) + (c.data ? " · " + c.data : "")));
+    // Compra do carrinho: a cartinha é uma só, mas mostra todos os itens daquele Pix (mesmo código).
+    var doPix = c.codigo ? contribs.filter(function (o) { return o.codigo === c.codigo && norm(o.nome) === norm(c.nome); }) : [c];
+    var itensTxt = doPix.map(function (o) { var i2 = porId[o.itemId]; return (i2 ? i2.emoji + " " : "") + (o.presente || o.itemNome); }).join(" + ");
+    ass.append(el("small", null, itensTxt + (c.data ? " · " + c.data : "")));
     card.append(ass);
     return card;
   }
