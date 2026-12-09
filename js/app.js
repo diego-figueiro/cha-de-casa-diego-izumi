@@ -160,12 +160,14 @@
     }
     var data = r.data || r["carimbo de data/hora"] || r.timestamp || r["carimbo de data/hora (timestamp)"] || "";
     // Presente escolhido pelo convidado chega como "outro: Jogo de pratos"
-    var bruto = String(r.item_id || r.item || "").trim(), presente = "";
+    var bruto = String(r.item_id || r.item || "").trim(), presente = "", codigo = "";
+    var mc = bruto.match(/\s*#([A-Za-z0-9]{3,6})$/); // código do carrinho (vários itens, um Pix)
+    if (mc) { codigo = mc[1].toUpperCase(); bruto = bruto.slice(0, mc.index).trim(); }
     var mp = bruto.match(/^([^:]+):\s*(.+)$/);
     if (mp) { bruto = mp[1]; presente = mp[2].trim().slice(0, 60); }
     return {
       data: String(data).split(" ")[0], nome: (r.nome || "").trim() || ANON,
-      itemId: norm(bruto), presente: presente, valor: parseValor(r.valor), estado: estado,
+      itemId: norm(bruto), presente: presente, valor: parseValor(r.valor), estado: estado, codigo: codigo,
       mensagem: String(r.mensagem || r.cartinha || r.recado || "").trim().slice(0, 600),
     };
   }
@@ -434,6 +436,65 @@
     });
   }
 
+  // ---------------- Carrinho (vários itens, um Pix só) ----------------
+  var CHAVE_CARRINHO = "cha-casa-carrinho";
+  function lerCarrinho() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CHAVE_CARRINHO) || "[]");
+      return c.filter(function (x) { return Date.now() - (x.ts || 0) < 3 * 24 * 60 * 60 * 1000; }); // guarda por 3 dias
+    } catch (e) { return []; }
+  }
+  function salvarCarrinho(c) { try { localStorage.setItem(CHAVE_CARRINHO, JSON.stringify(c)); } catch (e) {} renderCarrinhoBarra(); }
+  function totalCarrinho(c) { return c.reduce(function (t, x) { return t + x.valor; }, 0); }
+  function nomeNoCarrinho(x) { return x.presente || x.nome; }
+  function adicionarAoCarrinho() {
+    var c = lerCarrinho(), it = atual.item;
+    var chave = it.id + "|" + norm(atual.presente);
+    c = c.filter(function (x) { return x.itemId + "|" + norm(x.presente) !== chave; }); // mesmo item: troca o valor
+    c.push({ itemId: it.id, nome: it.nome, emoji: it.emoji, presente: atual.presente || "", valor: atual.valor, ts: Date.now() });
+    salvarCarrinho(c);
+    fechar();
+    toast("🛒 " + nomeNoCarrinho(c[c.length - 1]) + " adicionado ao carrinho!");
+  }
+  function renderCarrinhoBarra() {
+    var c = lerCarrinho(), bar = $("#carrinho-barra");
+    bar.hidden = !c.length;
+    document.body.classList.toggle("com-carrinho", !!c.length);
+    if (!c.length) return;
+    $("#cb-n").textContent = plural(c.length, "item", "itens");
+    $("#cb-total").textContent = brl(totalCarrinho(c));
+  }
+  function renderCarrinhoLista() {
+    var c = lerCarrinho(), ul = $("#carrinho-lista"); ul.textContent = "";
+    if (!c.length) { fechar(); return; }
+    c.forEach(function (x, i) {
+      var li = el("li");
+      li.append(el("span", "ce", x.emoji));
+      var n = el("span", "cn"); n.append(el("b", null, nomeNoCarrinho(x)));
+      if (x.presente) n.append(el("small", null, "presente escolhido"));
+      li.append(n, el("span", "cv", brl(x.valor)));
+      var rm = el("button", "cx", "×"); rm.type = "button"; rm.setAttribute("aria-label", "Remover " + nomeNoCarrinho(x));
+      rm.addEventListener("click", function () { var l = lerCarrinho(); l.splice(i, 1); salvarCarrinho(l); renderCarrinhoLista(); });
+      li.append(rm); ul.append(li);
+    });
+    $("#carrinho-total").textContent = brl(totalCarrinho(c));
+    $("#sheet-title").textContent = "Carrinho · " + plural(c.length, "item", "itens");
+  }
+  function abrirCarrinho() {
+    atual = { item: { id: "carrinho", nome: "seu carrinho", emoji: "🛒" }, valor: 0, nome: atual.nome || "", presente: "", carrinho: null };
+    $("#sheet-emoji").textContent = "🛒";
+    renderCarrinhoLista();
+    if (!lerCarrinho().length) return;
+    passo("c");
+    $("#modal").hidden = false;
+    document.body.classList.add("travado");
+  }
+  function codigoCompra() {
+    var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = "";
+    for (var i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)];
+    return s;
+  }
+
   // ---------------- Fluxo de contribuição ----------------
   function passo(n) {
     document.querySelectorAll(".passo").forEach(function (p) { p.hidden = p.getAttribute("data-passo") !== String(n); });
@@ -480,6 +541,13 @@
   }
 
   function linkWhatsApp() {
+    var num = String(C.whatsapp || "").replace(/\D/g, "");
+    if (atual.carrinho) {
+      var linhas = atual.carrinho.map(function (x) { return "• " + brl(x.valor) + " – " + nomeNoCarrinho(x); }).join("\n");
+      var m = "Oi Diego e Izumi! Acabei de fazer um Pix de " + brl(atual.valor) + " para estes itens:\n" + linhas +
+        "\n\nMeu nome: " + atual.nome + ". (código " + atual.codigo + ")" + (atual.mensagem ? "\n\n💌 " + atual.mensagem : "");
+      return "https://wa.me/" + num + "?text=" + encodeURIComponent(m);
+    }
     var it = atual.item;
     var alvo = it.personalizado ? "um presente que eu escolhi: " + atual.presente
       : it.livre ? "a casa toda (valor livre)" : "o item " + it.nome;
@@ -525,20 +593,40 @@
   function registrarNoFormulario() {
     if (!formularioAtivo() || atual.enviado) return !!atual.enviado;
     atual.enviado = true; // evita registro duplicado se tocar duas vezes
+    if (atual.carrinho) {
+      var locaisC = lerLocais();
+      atual.carrinho.forEach(function (x, i) {
+        var cp = new URLSearchParams();
+        cp.append(form.item, x.itemId + (x.presente ? ": " + x.presente : "") + " #" + atual.codigo);
+        cp.append(form.nome, atual.nome);
+        cp.append(form.valor, x.valor.toFixed(2).replace(".", ","));
+        if (i === 0 && form.mensagem && atual.mensagem) cp.append(form.mensagem, atual.mensagem); // cartinha só uma vez
+        enviarForm(cp);
+        locaisC.push({ itemId: x.itemId, presente: x.presente, nome: atual.nome, valor: x.valor, ts: Date.now() });
+      });
+      salvarLocais(locaisC);
+      salvarCarrinho([]);
+      carregar();
+      return true;
+    }
     var corpo = new URLSearchParams();
     corpo.append(form.item, atual.item.id + (atual.presente ? ": " + atual.presente : ""));
     corpo.append(form.nome, atual.nome);
     corpo.append(form.valor, atual.valor.toFixed(2).replace(".", ","));
     if (form.mensagem && atual.mensagem) corpo.append(form.mensagem, atual.mensagem);
-    try {
-      fetch(form.url, { method: "POST", mode: "no-cors", keepalive: true, body: corpo })
-        .catch(function () { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); });
-    } catch (e) { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); }
+    enviarForm(corpo);
     var locais = lerLocais();
     locais.push({ itemId: atual.item.id, presente: atual.presente, nome: atual.nome, valor: atual.valor, ts: Date.now() });
     salvarLocais(locais);
     carregar(); // já mostra a barra subindo neste aparelho
     return true;
+  }
+
+  function enviarForm(corpo) {
+    try {
+      fetch(form.url, { method: "POST", mode: "no-cors", keepalive: true, body: corpo })
+        .catch(function () { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); });
+    } catch (e) { if (navigator.sendBeacon) navigator.sendBeacon(form.url, corpo); }
   }
 
   function cartinhaAtiva() { return formularioAtivo() && !!form.mensagem; }
@@ -554,13 +642,24 @@
       atual.valor = parseValor(this.value);
       document.querySelectorAll("#atalhos button").forEach(function (b) { b.classList.remove("ativo"); });
     });
-    $("#ir-2").addEventListener("click", function () {
+    function passo1Ok() {
       if (atual.item.personalizado) {
-        atual.presente = $("#presente").value.replace(/[\s:]+/g, " ").trim();
-        if (atual.presente.length < 2) { $("#presente-erro").hidden = false; $("#presente").focus(); return; }
+        atual.presente = $("#presente").value.replace(/[\s:#]+/g, " ").trim();
+        if (atual.presente.length < 2) { $("#presente-erro").hidden = false; $("#presente").focus(); return false; }
       }
       atual.valor = parseValor($("#valor").value);
-      if (atual.valor < 1) { $("#valor-erro").hidden = false; return; }
+      if (atual.valor < 1) { $("#valor-erro").hidden = false; return false; }
+      return true;
+    }
+    $("#ir-2").addEventListener("click", function () { if (passo1Ok()) passo(2); });
+    $("#add-carrinho").addEventListener("click", function () { if (passo1Ok()) adicionarAoCarrinho(); });
+    $("#carrinho-barra").addEventListener("click", abrirCarrinho);
+    $("#finalizar").addEventListener("click", function () {
+      var c = lerCarrinho(); if (!c.length) return;
+      atual.carrinho = c; atual.valor = Math.round(totalCarrinho(c) * 100) / 100; atual.codigo = codigoCompra();
+      atual.item = { id: "carrinho", nome: plural(c.length, "item", "itens") + " do carrinho", emoji: "🛒" };
+      $("#cartinha-campo").hidden = !cartinhaAtiva();
+      $("#cartinha").value = ""; $("#cartinha-n").textContent = "0"; $("#nome-erro").hidden = true;
       passo(2);
     });
     $("#anonimo").addEventListener("change", function () {
@@ -588,7 +687,10 @@
       setTimeout(function () { passo(4); }, 300);
     });
     document.querySelectorAll("[data-voltar]").forEach(function (b) {
-      b.addEventListener("click", function () { passo(b.getAttribute("data-voltar")); });
+      b.addEventListener("click", function () {
+        var alvo = b.getAttribute("data-voltar");
+        passo(alvo === "1" && atual.carrinho ? "c" : alvo);
+      });
     });
     document.querySelectorAll("[data-fechar]").forEach(function (b) { b.addEventListener("click", fechar); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#modal").hidden) fechar(); });
@@ -628,6 +730,7 @@
   preencherTextos();
   ligarEventos();
   mostrarTela();
+  renderCarrinhoBarra();
   carregar();
   // Recarrega os dados a cada 5 minutos se a página ficar aberta.
   setInterval(function () { if ($("#modal").hidden) carregar(); }, 5 * 60 * 1000);

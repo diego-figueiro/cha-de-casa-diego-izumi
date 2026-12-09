@@ -10,7 +10,7 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#c8664a">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏡</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=20261209111148">
+  <link rel="stylesheet" href="css/style.css?v=20261209145103">
 </head>
 <body>
   <header class="hero">
@@ -123,6 +123,17 @@
         </label>
         <p class="erro-campo" id="valor-erro" hidden>Informe um valor a partir de R$ 1,00.</p>
         <button class="btn" type="button" id="ir-2">Continuar</button>
+        <button class="btn btn-ghost btn-add" type="button" id="add-carrinho">🛒 Adicionar ao carrinho</button>
+        <p class="nota centro">Quer dar mais de um item? Junte no carrinho e pague tudo num Pix só.</p>
+      </div>
+
+      <!-- Carrinho -->
+      <div class="passo" data-passo="c" hidden>
+        <p class="passo-n">Seu carrinho</p>
+        <ul class="carrinho-lista" id="carrinho-lista"></ul>
+        <div class="carrinho-total"><span>Total (1 Pix só)</span><strong id="carrinho-total"></strong></div>
+        <button class="btn" type="button" id="finalizar">Finalizar contribuição</button>
+        <button class="btn btn-ghost" type="button" data-fechar>Escolher mais itens</button>
       </div>
 
       <!-- Passo 2: nome -->
@@ -184,9 +195,13 @@
     </div>
   </div>
 
+  <button class="carrinho-barra" type="button" id="carrinho-barra" hidden>
+    <span>🛒 <b id="cb-n"></b> · <b id="cb-total"></b></span><span class="cb-acao">Ver carrinho →</span>
+  </button>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/config.js?v=20261209111148"></script>
-  <script src="js/app.js?v=20261209111148"></script>
+  <script src="js/config.js?v=20261209145103"></script>
+  <script src="js/app.js?v=20261209145103"></script>
 </body>
 </html>

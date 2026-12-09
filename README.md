@@ -150,3 +150,10 @@ Veja a seção "Desativar e apagar tudo" no [DEPLOY.md](DEPLOY.md#7-desativar-e-
 
 ## 🔄 Mudei algo e o celular ainda mostra a versão antiga
 O navegador guarda os arquivos (cache). Ao mudar `js/app.js`, `js/config.js` ou `css/style.css`, troque o número `?v=...` nas linhas deles no `index.html` (qualquer número novo serve) — isso força todo mundo a baixar a versão nova.
+
+## 🛒 Carrinho (vários itens, um Pix só)
+- Na janela de valor, além de **Continuar**, tem **🛒 Adicionar ao carrinho**. Aparece uma barra embaixo ("🛒 3 itens · R$ 180 — Ver carrinho").
+- No carrinho a pessoa remove itens e toca em **Finalizar**: nome e cartinha uma vez só, **um Pix com o total** e um **Confirmar contribuição**. Adicionar de novo o mesmo item troca o valor.
+- Na planilha entra **uma linha por item**, todas com o mesmo código no fim do `item_id` (ex.: `copos #A7K2`). Esse código também vai na mensagem do WhatsApp, para vocês saberem que as linhas são do mesmo Pix — marquem `ok` em todas.
+- A cartinha vai só na primeira linha (aparece uma vez no site).
+- O carrinho fica guardado no celular da pessoa por 3 dias.
